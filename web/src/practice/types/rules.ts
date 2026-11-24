@@ -87,8 +87,11 @@ export interface QuestionTypeRules<B extends BlockOf<QuestionType, Entry>, V ext
    * read Question marked, and its speech, even none. Nothing to read now leaves it undefined.
    */
   announce?(block: B): { block: B; speech: Speech | undefined } | undefined
-  /** Nothing is read aloud before the Block is scored; its single Question is read once it is. */
-  readOnlyOnceScored: boolean
+  /**
+   * Set for a type read aloud only once its Block is scored, as hearing it earlier would give its answer away: what
+   * is read then, even nothing. Before scoring nothing is read, not even on request.
+   */
+  readOnceScored?(block: B): Speech | undefined
   /** What an action does to a Block that is not closed; an action that does not fit leaves it undefined. */
   act(block: B, action: Action): Moved<B> | undefined
   /** The Participant closes the Block with „Kész”; otherwise it closes by itself once the Participant is done. */

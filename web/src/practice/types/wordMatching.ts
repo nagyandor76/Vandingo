@@ -80,7 +80,6 @@ export const wordMatching: QuestionTypeRules<WordMatchingBlock, WordMatchingView
     closed: false,
     meaningOrder: shuffledApart([...questions.keys()], random),
   }),
-  readOnlyOnceScored: false,
   /**
    * Taps a word or a meaning, given by its Question's index in the Block. Two taps on opposite sides make a pair,
    * starting on either side, and a pair either one was in comes apart; tapping a paired word or meaning takes its pair

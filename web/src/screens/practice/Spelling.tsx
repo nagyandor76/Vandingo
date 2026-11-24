@@ -1,6 +1,19 @@
 import { type RefObject, useLayoutEffect, useRef, useState } from 'react'
-import { Box, ButtonBase, Stack, Typography } from '@mui/material'
+import { Box, Button, ButtonBase, Stack, Typography } from '@mui/material'
 import type { SpellingView } from '../../practice/practice.ts'
+
+/** The title above a spelling Block, and what to do in it, as it is scored by itself once every letter is placed. */
+export const spellingTitle = 'Rakd ki angolul!'
+export const spellingHint = 'Koppints a betűkre sorban.'
+
+/** The footer button beside the hint of a spelling Block: takes the last placed letter back. */
+export function TakeBackLast({ onTakeBackLast }: { onTakeBackLast: () => void }) {
+  return (
+    <Button variant="outlined" aria-label="Utolsó betű vissza" sx={{ minWidth: 64, fontSize: 20 }} onClick={onTakeBackLast}>
+      ⌫
+    </Button>
+  )
+}
 
 /**
  * A spelling Block: the Hungarian meaning, the answer line with its spaces and punctuation given, and the letter

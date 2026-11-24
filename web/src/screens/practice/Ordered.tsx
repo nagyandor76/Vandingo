@@ -4,6 +4,9 @@ import QuestionHeader from './QuestionHeader.tsx'
 import Tile from './Tile.tsx'
 import { toneOf } from './tone.ts'
 
+/** The title above an ordered Block. */
+export const orderedTitle = 'Tedd sorba!'
+
 /**
  * An ordered Block: the question, the chosen items on top with their number in the order built, then the rest.
  * A tap on an item gives it the next number and moves it up; a tap on a chosen one takes it back to its place,

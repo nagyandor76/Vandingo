@@ -55,7 +55,6 @@ export const trueFalse: QuestionTypeRules<TrueFalseBlock, TrueFalseView> = {
     const questions = block.questions.map((entry, i) => (i === top ? { ...entry, announced: true } : entry))
     return { block: { ...block, questions }, speech: speechOf(block.questions[top].question) }
   },
-  readOnlyOnceScored: false,
   /** Answers one statement. */
   act(block, action) {
     if (action.verb !== 'answer') return undefined

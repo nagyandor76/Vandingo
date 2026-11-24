@@ -2,10 +2,13 @@ import { Button, Paper, Stack, Typography } from '@mui/material'
 import type { TrueFalseAnswer, TrueFalseStatement, TrueFalseView } from '../../practice/practice.ts'
 import { toneOf } from './tone.ts'
 
+/** The title above a true–false Block. */
+export const trueFalseTitle = 'Igaz vagy hamis?'
+
 const answerLabels: Record<TrueFalseAnswer, string> = { true: 'Igaz', false: 'Hamis' }
 
 /** A true–false Block: its statements, top to bottom. */
-export default function Statements({ view, closed, onAnswer, onReadAloud }: {
+export default function TrueFalse({ view, closed, onAnswer, onReadAloud }: {
   view: TrueFalseView
   closed: boolean
   onAnswer: (questionIndex: number, value: TrueFalseAnswer) => void

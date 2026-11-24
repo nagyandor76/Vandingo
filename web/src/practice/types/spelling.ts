@@ -112,7 +112,7 @@ export const spelling: QuestionTypeRules<SpellingBlock, SpellingView> = {
     closed: false,
     tiles: dealTiles(questions[0].text, random),
   }),
-  readOnlyOnceScored: true,
+  readOnceScored: ({ questions: [entry] }) => speechOf(entry.question),
   /**
    * `place`: places a tile, given by its index, in the first empty letter slot; a used tile is ignored.
    * `takeBackLast`: takes the last placed letter back to its tile.

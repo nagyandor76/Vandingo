@@ -1,8 +1,8 @@
 // Multiple-choice: one Question per Block with its options shuffled; any number of them is chosen, and „Kész” scores it.
 
 import { shuffledApart } from '../shuffle.ts'
-import { announceQuestion, blockSize, formBlock, hearable, toggleChosen, type OptionBlock, type OptionEntry } from './options.ts'
-import type { QuestionTypeRules } from './rules.ts'
+import { announceQuestion, formBlock, hearable, toggleChosen, type OptionBlock, type OptionEntry } from './options.ts'
+import type { Mark, QuestionTypeRules } from './rules.ts'
 
 export type MultipleChoiceBlock = OptionBlock<'multiple-choice'>
 
@@ -15,7 +15,7 @@ export interface MultipleChoiceOption {
    * `wrong` for a wrong option chosen or a right answer missed. When time ran out before „Kész”, every right answer
    * is `wrong`, as none was answered in time.
    */
-  mark?: 'right' | 'wrong'
+  mark?: Mark
   /** Once the Block is scored, an option left out of the scoring: neither chosen nor a right answer. */
   faded: boolean
 }
@@ -53,11 +53,10 @@ function multipleChoiceView(block: MultipleChoiceBlock): MultipleChoiceView {
 }
 
 export const multipleChoice: QuestionTypeRules<MultipleChoiceBlock, MultipleChoiceView> = {
-  blockSize,
+  blockSize: 1,
   form: (questions, random) =>
     formBlock('multiple-choice', questions, shuffledApart([...(questions[0].options ?? []).keys()], random)),
   announce: announceQuestion,
-  readOnlyOnceScored: false,
   /** `toggle`: chooses an option, given by its place among the options shown, or lets go of it. */
   act: (block, action) => (action.verb === 'toggle' ? toggleChosen(block, block.optionOrder, action.option) : undefined),
   closesByHand: true,

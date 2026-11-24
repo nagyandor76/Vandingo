@@ -1,8 +1,8 @@
 // Ordered: one Question per Block whose right items are chosen in their right order from shuffled ones; „Kész” scores it.
 
 import { shuffle } from '../shuffle.ts'
-import { announceQuestion, blockSize, formBlock, hearable, toggleChosen, type OptionBlock, type OptionEntry } from './options.ts'
-import type { PracticeQuestion, QuestionTypeRules } from './rules.ts'
+import { announceQuestion, formBlock, hearable, toggleChosen, type OptionBlock, type OptionEntry } from './options.ts'
+import type { Mark, PracticeQuestion, QuestionTypeRules } from './rules.ts'
 
 export type OrderedBlock = OptionBlock<'ordered'>
 
@@ -16,7 +16,7 @@ export interface OrderedItem {
    * `wrong` for a chosen item that is no right answer, and for a right answer chosen in another place or missed. When
    * time ran out before „Kész”, every right answer is `wrong`, as none was answered in time.
    */
-  mark?: 'right' | 'wrong'
+  mark?: Mark
   /** Once the Block is scored, on a right answer marked `wrong`: its place in the right order, from 1. */
   rightPosition?: number
   /** Once the Block is scored, an item left out of the scoring: neither chosen nor a right answer. */
@@ -78,10 +78,9 @@ const orderRight = ({ question, chosen = [] }: OptionEntry) =>
   chosen.length === question.answer.length && chosen.every((option, i) => question.options?.[option] === question.answer[i])
 
 export const ordered: QuestionTypeRules<OrderedBlock, OrderedView> = {
-  blockSize,
+  blockSize: 1,
   form: (questions, random) => formBlock('ordered', questions, shuffledOutOfOrder(questions[0], random)),
   announce: announceQuestion,
-  readOnlyOnceScored: false,
   /**
    * `toggle`: chooses an item, given by its place among the items shown, after the ones chosen before it; or lets go
    * of a chosen one, which goes back to its own place among the rest, and those after it move up.

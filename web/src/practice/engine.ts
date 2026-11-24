@@ -7,14 +7,8 @@ import { shuffle } from './shuffle.ts'
 import { playableTypes, rulesOf, rulesOfType, type Block, type BlockView } from './types/index.ts'
 import { speechOf, type Action, type PracticeQuestion, type QuestionType, type Speech } from './types/rules.ts'
 
-export type { Block, BlockQuestion, BlockView } from './types/index.ts'
-export type { Action, Mark, PracticeQuestion, QuestionType, Side, Speech, TrueFalseAnswer } from './types/rules.ts'
-export { speechOf } from './types/rules.ts'
-export type { TrueFalseBlock, TrueFalseEntry, TrueFalseStatement, TrueFalseView } from './types/trueFalse.ts'
-export type { Selection, WordMatchingBlock, WordMatchingEntry, WordMatchingTile, WordMatchingView } from './types/wordMatching.ts'
-export type { SpellingBlock, SpellingSlot, SpellingView } from './types/spelling.ts'
-export type { MultipleChoiceBlock, MultipleChoiceOption, MultipleChoiceView } from './types/multipleChoice.ts'
-export type { OrderedBlock, OrderedItem, OrderedView } from './types/ordered.ts'
+// Every Question type's types, for the layers above the engine.
+export type * from './types/index.ts'
 
 /**
  * The playable types a Practice draws from, given a range's Question count per type: a type is used
@@ -54,10 +48,10 @@ export interface PracticeResult {
 export const isPassed = (result: PracticeResult) => result.correct === result.total
 
 /**
- * A Block read aloud only once it is scored (spelling), as hearing it earlier would give its answer away; it is
- * then read after its Block sound, whether answered right or wrong.
+ * A Block read aloud only once it is scored, as hearing it earlier would give its answer away; it is then read after
+ * its Block sound, whether answered right or wrong.
  */
-export const readOnlyOnceScored = (block: Block) => rulesOf(block).readOnlyOnceScored
+export const readOnlyOnceScored = (block: Block) => rulesOf(block).readOnceScored !== undefined
 
 /** A Block as the Participant sees it: everything its screen shows of it. */
 export const viewOf = (block: Block): BlockView => rulesOf(block).view(block)
@@ -77,9 +71,8 @@ export interface PracticeState {
   /** The Participant moved on from the last Block: show the summary. */
   finished: boolean
   /**
-   * The latest text to read aloud: what the Block's type reads by itself (the topmost unanswered statement, a
-   * multiple-choice or ordered Question as it appears, a scored spelling word), what an action reads (an English word
-   * tapped, an option chosen), or one the Participant asked for.
+   * The latest text to read aloud: what the Block's type reads by itself (as the Block appears or after an action,
+   * or once a Block read only once scored is scored), what an action reads, or one the Participant asked for.
    * A new one is a new object; it stays the same object until the next one, so it is read only once.
    */
   speech?: Speech
@@ -105,7 +98,7 @@ export const currentBlock = (state: PracticeState): Block => state.blocks[state.
 
 /**
  * Does what the Participant did in the current Block, as its type's rules say; a closed Block and an action that does
- * not fit its type ignore it. A Block done by itself (every word paired, every letter placed) is then scored.
+ * not fit its type ignore it. A Block the action leaves done by itself is then scored.
  */
 export function act(state: PracticeState, action: Action): PracticeState {
   const block = currentBlock(state)
@@ -128,7 +121,7 @@ function announce(state: PracticeState): PracticeState {
 
 /**
  * Reads a Question of the current Block aloud on request, even once the Block is scored; without a
- * `speak_text` nothing is read, and a spelling word only once it is scored. Each request
+ * `speak_text` nothing is read, and a Block read only once scored is read only once it is. Each request
  * is a new speech, so the same text can be heard again.
  */
 export function readAloud(state: PracticeState, questionIndex: number): PracticeState {
@@ -140,9 +133,8 @@ export function readAloud(state: PracticeState, questionIndex: number): Practice
 }
 
 /**
- * Closes and scores the current Block if its type lets it close now; after the last one the Practice has its Result.
- * A word-matching Block closes only once every word is paired, a spelling Block once every letter is placed;
- * a true–false, multiple-choice or ordered Block whenever the Participant is done („Kész”).
+ * Closes and scores the current Block if its type lets it close now (`closable`); after the last one the Practice has
+ * its Result.
  */
 export function closeBlock(state: PracticeState): PracticeState {
   const block = currentBlock(state)
@@ -177,7 +169,7 @@ function scoreCurrentBlock(state: PracticeState, { submitted }: { submitted: boo
   const allCorrect = scored.questions.every((entry) => entry.correct)
   const closed: Block = { ...scored, closed: true, allCorrect, ...(!submitted && { timedOut: true }) }
   const withClosed = withCurrentBlock(state, closed)
-  const speech = readOnlyOnceScored(block) ? speechOf(block.questions[0].question) : undefined
+  const speech = rulesOf(block).readOnceScored?.(closed)
   return speech ? { ...withClosed, speech } : withClosed
 }
 
@@ -205,10 +197,9 @@ const withCurrentBlock = (state: PracticeState, block: Block): PracticeState => 
 
 /**
  * Picks the Practice's Questions at random, without repetition, up to the Subject's maximum,
- * from the usable types only. A word its type keeps unique (a word-matching English or Hungarian word) is shown only
- * once, so a Question repeating an earlier pick's word is left out. A type whose Block needs more Questions than the
- * pick holds of it (a lonely word-matching pair) has them swapped for other playable Questions of the range, or left
- * out if there are none.
+ * from the usable types only. A word its type keeps unique (`uniqueKeys`) is shown only once, so a Question repeating
+ * an earlier pick's word is left out. A type whose Block needs more Questions than the pick holds of it
+ * (`minBlockSize`) has them swapped for other playable Questions of the range, or left out if there are none.
  */
 function select({ questions, settings, random }: PracticeInput): PracticeQuestion[] {
   const counts: Partial<Record<QuestionType, number>> = {}
@@ -245,8 +236,8 @@ function withoutRepeatedWords(questions: PracticeQuestion[]): PracticeQuestion[]
 
 /**
  * Groups the selected Questions into same-type Blocks of a whole Block's size; the last of a type may be
- * shorter, but not shorter than its type's least: a single word-matching pair left over takes one more from the Block
- * before it. Each next Block's type is picked at random, weighted by the Questions left of each type.
+ * shorter, but not shorter than its type's least (`minBlockSize`): the missing Questions come from the Block before
+ * it. Each next Block's type is picked at random, weighted by the Questions left of each type.
  */
 function toBlocks(questions: PracticeQuestion[], random: () => number): Block[] {
   const queues = playableTypes.map((type) => {

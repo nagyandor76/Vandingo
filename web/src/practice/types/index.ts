@@ -1,5 +1,6 @@
 // The playable Question types, each with its rules. A Practice draws only from these, in this order; adding or
-// removing a type is a line here plus its module.
+// removing a type is its module plus its lines here: its import, its types re-exported, its Block and view in the
+// unions, its rules in `questionTypes`.
 
 import { multipleChoice, type MultipleChoiceBlock, type MultipleChoiceView } from './multipleChoice.ts'
 import { ordered, type OrderedBlock, type OrderedView } from './ordered.ts'
@@ -7,6 +8,14 @@ import type { QuestionType, QuestionTypeRules } from './rules.ts'
 import { spelling, type SpellingBlock, type SpellingView } from './spelling.ts'
 import { trueFalse, type TrueFalseBlock, type TrueFalseView } from './trueFalse.ts'
 import { wordMatching, type WordMatchingBlock, type WordMatchingView } from './wordMatching.ts'
+
+// Every type a type module declares, so the layers above import them from one place.
+export type * from './rules.ts'
+export type * from './trueFalse.ts'
+export type * from './wordMatching.ts'
+export type * from './spelling.ts'
+export type * from './multipleChoice.ts'
+export type * from './ordered.ts'
 
 /** Same-type Questions shown and scored together, each type with the fields of its own play. */
 export type Block = TrueFalseBlock | WordMatchingBlock | SpellingBlock | MultipleChoiceBlock | OrderedBlock

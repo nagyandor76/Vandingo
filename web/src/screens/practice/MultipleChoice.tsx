@@ -4,6 +4,9 @@ import QuestionHeader from './QuestionHeader.tsx'
 import Tile from './Tile.tsx'
 import { toneOf } from './tone.ts'
 
+/** The title above a multiple-choice Block. */
+export const multipleChoiceTitle = 'Válaszd ki a helyeseket!'
+
 /**
  * A multiple-choice Block: the question and its options in a column. A tap chooses an option or lets go of it;
  * a chosen one carries a ✓. „Kész” scores the Block. Once scored, a right answer chosen turns green, a wrong option

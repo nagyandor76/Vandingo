@@ -15,9 +15,6 @@ export interface OptionBlock<T extends QuestionType> extends BlockOf<T, OptionEn
   optionOrder: number[]
 }
 
-/** One Question per Block. */
-export const blockSize = 1
-
 /** A Block of its single Question, its options shown in `optionOrder`. */
 export const formBlock = <T extends QuestionType>(type: T, questions: PracticeQuestion[], optionOrder: number[]): OptionBlock<T> => ({
   type,

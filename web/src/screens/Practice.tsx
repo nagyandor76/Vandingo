@@ -1,22 +1,21 @@
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { type ReactNode, useEffect, useState, useSyncExternalStore } from 'react'
 import { Link as RouterLink, useSearchParams } from 'react-router'
 import { Alert, Box, Button, ButtonBase, CircularProgress, Paper, Stack, Typography } from '@mui/material'
 import { fetchQuestions, fetchQuizzes, fetchSubjects, saveResult } from '../api.ts'
 import { playBlockSound, speak, stopSpeaking } from '../audio.ts'
 import {
   createPractice,
-  type BlockView,
   type Practice as PracticeModule,
   type PracticeResult,
   type PracticeSnapshot,
   type SaveStatus,
 } from '../practice/practice.ts'
 import { formatTime } from '../format.ts'
-import MultipleChoice from './practice/MultipleChoice.tsx'
-import Ordered from './practice/Ordered.tsx'
-import Spelling from './practice/Spelling.tsx'
-import Statements from './practice/Statement.tsx'
-import WordMatching from './practice/WordMatching.tsx'
+import MultipleChoice, { multipleChoiceTitle } from './practice/MultipleChoice.tsx'
+import Ordered, { orderedTitle } from './practice/Ordered.tsx'
+import Spelling, { spellingHint, spellingTitle, TakeBackLast } from './practice/Spelling.tsx'
+import TrueFalse, { trueFalseTitle } from './practice/TrueFalse.tsx'
+import WordMatching, { wordMatchingHint, wordMatchingTitle } from './practice/WordMatching.tsx'
 import Screen from './Screen.tsx'
 
 const data = { fetchSubjects, fetchQuestions, fetchQuizzes, saveResult }
@@ -85,7 +84,8 @@ export default function Practice() {
     return <Summary result={snapshot.result} passed={snapshot.passed} saveStatus={snapshot.saveStatus} onRetry={practice.retrySave} />
   }
 
-  const { view, blockIndex, blockCount, progress, closed, allCorrect, correctInBlock, questionCount, closesByHand, remainingSeconds, resultReady, timedOut } = snapshot
+  const { blockIndex, blockCount, progress, closed, allCorrect, correctInBlock, questionCount, closesByHand, remainingSeconds, resultReady, timedOut } = snapshot
+  const onScreen = blockOnScreen(snapshot, practice)
 
   return (
     <Box sx={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column' }}>
@@ -112,13 +112,13 @@ export default function Practice() {
       <Stack spacing={1.25} sx={{ px: 2, py: 2, flex: 1, maxWidth: 600, width: '100%', mx: 'auto' }}>
         <Stack direction="row" sx={{ alignItems: 'baseline', justifyContent: 'space-between', mb: 0.5 }}>
           <Typography variant="h3" component="h1">
-            {titles[view.type]}
+            {onScreen.title}
           </Typography>
           <Typography variant="caption" color="text.secondary">
             {snapshot.subjectName} · {blockIndex + 1}/{blockCount}
           </Typography>
         </Stack>
-        <BlockOnScreen snapshot={snapshot} practice={practice} />
+        {onScreen.block}
       </Stack>
 
       <Box
@@ -145,16 +145,12 @@ export default function Practice() {
               {resultReady ? 'Eredmény' : 'Következő'}
             </Button>
           ) : !closesByHand ? (
-            // These Blocks are scored by themselves: once every word is paired, or the word is spelled.
+            // These Blocks are scored by themselves once the Participant is done: what to do, and the type's tool.
             <>
               <Typography color="text.secondary" sx={{ flex: 1, minHeight: 48, display: 'flex', alignItems: 'center' }}>
-                {hints[view.type]}
+                {onScreen.hint}
               </Typography>
-              {view.type === 'spelling' && (
-                <Button variant="outlined" aria-label="Utolsó betű vissza" sx={{ minWidth: 64, fontSize: 20 }} onClick={practice.takeBackLast}>
-                  ⌫
-                </Button>
-              )}
+              {onScreen.tool}
             </>
           ) : (
             <Button variant="contained" fullWidth onClick={practice.close}>
@@ -167,45 +163,53 @@ export default function Practice() {
   )
 }
 
+/** What the screen shows of the Block on screen, each type from its own screen file. */
+interface BlockOnScreen {
+  /** The title above the Block. */
+  title: string
+  /** What to do in a Block that is scored by itself, without a „Kész” button. */
+  hint?: string
+  /** A footer button beside the hint, while a Block that is scored by itself is open. */
+  tool?: ReactNode
+  block: ReactNode
+}
+
 /** The Block on screen, by its type. */
-function BlockOnScreen({ snapshot, practice }: { snapshot: Extract<PracticeSnapshot, { phase: 'running' }>; practice: PracticeModule }) {
+function blockOnScreen(snapshot: Extract<PracticeSnapshot, { phase: 'running' }>, practice: PracticeModule): BlockOnScreen {
   const { view, blockIndex, closed, allCorrect } = snapshot
   switch (view.type) {
     case 'true-false':
-      return <Statements key={blockIndex} view={view} closed={closed} onAnswer={practice.answer} onReadAloud={practice.readAloud} />
+      return {
+        title: trueFalseTitle,
+        block: <TrueFalse key={blockIndex} view={view} closed={closed} onAnswer={practice.answer} onReadAloud={practice.readAloud} />,
+      }
     case 'word-matching':
-      return <WordMatching view={view} onTap={practice.tap} />
+      return { title: wordMatchingTitle, hint: wordMatchingHint, block: <WordMatching view={view} onTap={practice.tap} /> }
     case 'spelling':
-      return (
-        <Spelling
-          key={blockIndex}
-          view={view}
-          closed={closed}
-          allCorrect={allCorrect}
-          onPlace={practice.place}
-          onTakeBack={practice.takeBack}
-          onReadAloud={() => practice.readAloud(0)}
-        />
-      )
+      return {
+        title: spellingTitle,
+        hint: spellingHint,
+        tool: <TakeBackLast onTakeBackLast={practice.takeBackLast} />,
+        block: (
+          <Spelling
+            key={blockIndex}
+            view={view}
+            closed={closed}
+            allCorrect={allCorrect}
+            onPlace={practice.place}
+            onTakeBack={practice.takeBack}
+            onReadAloud={() => practice.readAloud(0)}
+          />
+        ),
+      }
     case 'multiple-choice':
-      return <MultipleChoice view={view} onToggle={practice.toggle} onReadAloud={() => practice.readAloud(0)} />
+      return {
+        title: multipleChoiceTitle,
+        block: <MultipleChoice view={view} onToggle={practice.toggle} onReadAloud={() => practice.readAloud(0)} />,
+      }
     case 'ordered':
-      return <Ordered view={view} onToggle={practice.toggle} onReadAloud={() => practice.readAloud(0)} />
+      return { title: orderedTitle, block: <Ordered view={view} onToggle={practice.toggle} onReadAloud={() => practice.readAloud(0)} /> }
   }
-}
-
-const titles: Record<BlockView['type'], string> = {
-  'true-false': 'Igaz vagy hamis?',
-  'word-matching': 'Párosítsd össze!',
-  spelling: 'Rakd ki angolul!',
-  'multiple-choice': 'Válaszd ki a helyeseket!',
-  ordered: 'Tedd sorba!',
-}
-
-/** What to do in a Block that is scored by itself, without a „Kész” button. */
-const hints: Partial<Record<BlockView['type'], string>> = {
-  'word-matching': 'Koppints egy szóra, majd a párjára.',
-  spelling: 'Koppints a betűkre sorban.',
 }
 
 function Summary({ result, passed, saveStatus, onRetry }: {

@@ -25,24 +25,9 @@ import {
   type TrueFalseAnswer,
 } from './engine.ts'
 
-// What a screen needs to render a Practice, so it never reaches into the engine itself.
-export type {
-  BlockView,
-  Mark,
-  MultipleChoiceOption,
-  MultipleChoiceView,
-  OrderedItem,
-  OrderedView,
-  PracticeResult,
-  Side,
-  SpellingSlot,
-  SpellingView,
-  TrueFalseAnswer,
-  TrueFalseStatement,
-  TrueFalseView,
-  WordMatchingTile,
-  WordMatchingView,
-} from './engine.ts'
+// What a screen needs to render a Practice, so it never reaches into the engine itself: every Question type's view.
+export type * from './types/index.ts'
+export type { PracticeResult } from './engine.ts'
 
 /** How often the countdown follows the clock. */
 const tickMs = 250
@@ -137,10 +122,11 @@ export interface Practice {
   /** Takes back the letter at a place of the spelling Block's answer line, counting given characters too. */
   takeBack(place: number): void
   /**
-   * Reads a Question of the current Block aloud again, if it has a `speak_text`; a spelling word only once scored.
+   * Reads a Question of the current Block aloud again, if it has a `speak_text`; a Block read only once scored, only
+   * once it is.
    */
   readAloud(questionIndex: number): void
-  /** „Kész”: closes and scores the current true–false, multiple-choice or ordered Block. */
+  /** „Kész”: closes and scores the current Block, if it is one closed by hand (`closesByHand`). */
   close(): void
   /** Moves on from a scored Block: to the next one, or to the summary once there is a Result. */
   next(): void
@@ -191,7 +177,7 @@ export function createPractice(choice: PracticeChoice, { data, audio, random = M
   let submitted: NewResult | undefined
   let saveStatus: SaveStatus | undefined
 
-  /** The scored spelling Block whose sound is still playing; what is asked to be read waits for it. */
+  /** The scored Block, read only once scored, whose sound is still playing; what is asked to be read waits for it. */
   let soundOf: number | undefined
 
   /** The Participant is still on this Block of the Practice and hasn't left. */
@@ -208,7 +194,7 @@ export function createPractice(choice: PracticeChoice, { data, audio, random = M
   }
 
   /**
-   * Reads the word of a scored spelling Block, then moves on only once the latest reading
+   * Reads a scored Block read only once scored, then moves on only once the latest reading
    * is over, so the move on never cuts it off; a reading asked for meanwhile restarts the wait.
    */
   const readScored = (speech: Speech, blockIndex: number) => {
@@ -219,7 +205,7 @@ export function createPractice(choice: PracticeChoice, { data, audio, random = M
   }
 
   /**
-   * A spelling Block just scored: its sound first, then its word if it has a reading (the
+   * A Block read only once scored, just scored: its sound first, then its reading if it has one (the
    * latest one asked for by the end of the sound), then the move on.
    */
   const soundThenRead = (block: Block, blockIndex: number, speech: Speech | undefined) => {
