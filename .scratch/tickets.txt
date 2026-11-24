@@ -33,5 +33,7 @@ vandingo-mvp   15  done    15: Szerkesztő – Quiz feltöltése JSON-ből
 vandingo-mvp   16  done    16: Beállítások – Quizek feltöltése ZIP-ben
 vandingo-mvp   17  done    17: Beállítások – új Quizek átvétele a forrásból
 
-Nyitott (1)
+Nyitott (3)
 multiple-choice 06  ready-for-human  06: Felolvasás kapcsoló eszközönként a Beállításokban  ← indítható
+practice-type-modules 01  ready-for-agent  01: Kérdéstípus-modulok az engine-ben  ← indítható
+practice-type-modules 02  ready-for-agent  02: Nézet minden Blocknak, a képernyő típusonként  (vár: 1)
