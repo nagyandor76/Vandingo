@@ -656,7 +656,7 @@ describe('a word-matching Block', () => {
       for (let i = 0; i < 2; i++) {
         const block = wordMatchingOf(p)
         const inWordOrder = [...block.questions.keys()]
-        expect([...block.meaningOrder!].sort()).toEqual(inWordOrder)
+        expect([...block.meaningOrder].sort()).toEqual(inWordOrder)
         expect(block.meaningOrder).not.toEqual(inWordOrder)
         for (const word of inWordOrder) pairByTaps(p, word, word)
         p.next()

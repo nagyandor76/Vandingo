@@ -6,7 +6,6 @@ import { playBlockSound, speak, stopSpeaking } from '../audio.ts'
 import {
   createPractice,
   type Block,
-  type BlockQuestion,
   type MultipleChoiceView,
   type OrderedView,
   type Practice as PracticeModule,
@@ -17,6 +16,8 @@ import {
   type Side,
   type SpellingView,
   type TrueFalseAnswer,
+  type TrueFalseEntry,
+  type WordMatchingBlock,
 } from '../practice/practice.ts'
 import { formatTime } from '../format.ts'
 import Screen from './Screen.tsx'
@@ -141,6 +142,7 @@ export default function Practice() {
         ) : block.type === 'ordered' && snapshot.ordered ? (
           <Ordered ordered={snapshot.ordered} onToggle={practice.toggle} onReadAloud={() => practice.readAloud(0)} />
         ) : (
+          block.type === 'true-false' &&
           block.questions.map((entry, i) => (
             <Statement
               key={`${blockIndex}-${i}`}
@@ -220,7 +222,7 @@ const answerLabels: Record<TrueFalseAnswer, string> = { true: 'Igaz', false: 'Ha
  * with the given answer marked; a wrong or missing one turns red with the correct answer marked, in red.
  */
 function Statement({ entry, closed, onAnswer, onReadAloud }: {
-  entry: BlockQuestion
+  entry: TrueFalseEntry
   closed: boolean
   onAnswer: (value: TrueFalseAnswer) => void
   onReadAloud: () => void
@@ -273,7 +275,7 @@ function Statement({ entry, closed, onAnswer, onReadAloud }: {
  * Two taps make a pair, starting on either side; tapping a paired item takes its pair apart.
  * Once scored, each pair turns green or red; an unpaired item (time ran out) is red.
  */
-function WordMatching({ block, selection, onTap }: { block: Block; selection?: Selection; onTap: (side: Side, index: number) => void }) {
+function WordMatching({ block, selection, onTap }: { block: WordMatchingBlock; selection?: Selection; onTap: (side: Side, index: number) => void }) {
   const wordOf = (meaning: number) => {
     const word = block.questions.findIndex((entry) => entry.paired === meaning)
     return word < 0 ? undefined : word
@@ -298,7 +300,7 @@ function WordMatching({ block, selection, onTap }: { block: Block; selection?: S
         )}
       </Stack>
       <Stack spacing={1.25} sx={{ flex: 1, minWidth: 0 }}>
-        {block.meaningOrder!.map((meaning) => tile('meaning', meaning, block.questions[meaning].question.answer[0], wordOf(meaning)))}
+        {block.meaningOrder.map((meaning) => tile('meaning', meaning, block.questions[meaning].question.answer[0], wordOf(meaning)))}
       </Stack>
     </Stack>
   )

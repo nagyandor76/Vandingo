@@ -4,23 +4,18 @@
 import type { NewResult, QuizSummary, Subject } from '../api.ts'
 import { quizNamesOf } from '../resultLabels.ts'
 import {
-  answer,
+  act,
   closeBlock,
   currentBlock,
   isPassed,
   multipleChoiceView,
   next,
   orderedView,
-  place,
   readAloud,
   readOnlyOnceScored,
   spellingView,
   startPractice,
-  takeBack,
-  takeBackLast,
-  tap,
   tick,
-  toggle,
   type Block,
   type MultipleChoiceView,
   type OrderedView,
@@ -35,7 +30,22 @@ import {
 } from './engine.ts'
 
 // What a screen needs to render a Practice, so it never reaches into the engine itself.
-export type { Block, BlockQuestion, MultipleChoiceOption, MultipleChoiceView, OrderedItem, OrderedView, PracticeResult, Selection, Side, SpellingSlot, SpellingView, TrueFalseAnswer } from './engine.ts'
+export type {
+  Block,
+  BlockQuestion,
+  MultipleChoiceOption,
+  MultipleChoiceView,
+  OrderedItem,
+  OrderedView,
+  PracticeResult,
+  Selection,
+  Side,
+  SpellingSlot,
+  SpellingView,
+  TrueFalseAnswer,
+  TrueFalseEntry,
+  WordMatchingBlock,
+} from './engine.ts'
 
 /** How often the countdown follows the clock. */
 const tickMs = 250
@@ -166,7 +176,7 @@ export function createPractice(choice: PracticeChoice, { data, audio, random = M
       remainingSeconds: state.remainingSeconds,
       progress: (state.blockIndex + (block.closed ? 1 : 0)) / state.blocks.length,
       correctInBlock: block.questions.filter((entry) => entry.correct).length,
-      selection: state.selection,
+      selection: block.type === 'word-matching' ? block.selection : undefined,
       ...(block.type === 'spelling' && { spelling: spellingView(block) }),
       ...(block.type === 'multiple-choice' && { multipleChoice: multipleChoiceView(block) }),
       ...(block.type === 'ordered' && { ordered: orderedView(block) }),
@@ -295,12 +305,12 @@ export function createPractice(choice: PracticeChoice, { data, audio, random = M
       return () => listeners.delete(listener)
     },
     getSnapshot: () => snapshot,
-    answer: (questionIndex, value) => state && update(answer(state, questionIndex, value)),
-    tap: (side, index) => state && update(tap(state, side, index)),
-    toggle: (option) => state && update(toggle(state, option)),
-    place: (tile) => state && update(place(state, tile)),
-    takeBackLast: () => state && update(takeBackLast(state)),
-    takeBack: (place) => state && update(takeBack(state, place)),
+    answer: (questionIndex, value) => state && update(act(state, { verb: 'answer', questionIndex, value })),
+    tap: (side, index) => state && update(act(state, { verb: 'tap', side, index })),
+    toggle: (option) => state && update(act(state, { verb: 'toggle', option })),
+    place: (tile) => state && update(act(state, { verb: 'place', tile })),
+    takeBackLast: () => state && update(act(state, { verb: 'takeBackLast' })),
+    takeBack: (place) => state && update(act(state, { verb: 'takeBack', place })),
     readAloud: (questionIndex) => state && update(readAloud(state, questionIndex)),
     close: () => state && update(closeBlock(state)),
     next: () => state && update(next(state)),
