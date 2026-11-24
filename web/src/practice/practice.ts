@@ -10,6 +10,7 @@ import {
   isPassed,
   multipleChoiceView,
   next,
+  orderedView,
   place,
   readAloud,
   readOnlyOnceScored,
@@ -22,6 +23,7 @@ import {
   toggle,
   type Block,
   type MultipleChoiceView,
+  type OrderedView,
   type PracticeQuestion,
   type PracticeResult,
   type PracticeState,
@@ -33,7 +35,7 @@ import {
 } from './engine.ts'
 
 // What a screen needs to render a Practice, so it never reaches into the engine itself.
-export type { Block, BlockQuestion, MultipleChoiceOption, MultipleChoiceView, PracticeResult, Selection, Side, SpellingSlot, SpellingView, TrueFalseAnswer } from './engine.ts'
+export type { Block, BlockQuestion, MultipleChoiceOption, MultipleChoiceView, OrderedItem, OrderedView, PracticeResult, Selection, Side, SpellingSlot, SpellingView, TrueFalseAnswer } from './engine.ts'
 
 /** How often the countdown follows the clock. */
 const tickMs = 250
@@ -94,6 +96,8 @@ export type PracticeSnapshot =
       spelling?: SpellingView
       /** A multiple-choice Block: the question and its options, in the order they are shown. */
       multipleChoice?: MultipleChoiceView
+      /** An ordered Block: the question, its chosen items in the order built, then the rest as shuffled. */
+      ordered?: OrderedView
       /** The Practice has its Result: the last Block is scored, or time ran out. */
       resultReady: boolean
       timedOut: boolean
@@ -163,6 +167,7 @@ export function createPractice(choice: PracticeChoice, { data, audio, random = M
       selection: state.selection,
       ...(block.type === 'spelling' && { spelling: spellingView(block) }),
       ...(block.type === 'multiple-choice' && { multipleChoice: multipleChoiceView(block) }),
+      ...(block.type === 'ordered' && { ordered: orderedView(block) }),
       resultReady: state.result !== undefined,
       timedOut: state.result !== undefined && state.remainingSeconds === 0,
     }

@@ -35,7 +35,7 @@ A question type in which the participant picks the correct options in the correc
 *Avoid*: Sorting, ranking
 
 **Playable type**:
-A question type that a practice can currently present: true–false, word-matching, spelling and multiple-choice. Questions of other types are kept but skipped.
+A question type that a practice can currently present: true–false, word-matching, spelling, multiple-choice and ordered. Questions of other types are kept but skipped.
 
 ### Playing
 

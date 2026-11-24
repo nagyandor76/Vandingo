@@ -1,5 +1,5 @@
 ---
-status: ready-for-agent
+status: done
 blocked_by: []
 ---
 
@@ -33,15 +33,19 @@ A Glossary **Playable type** bejegyzésébe bekerül a Sorrendező.
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Az `ordered` játszható típus, egy Block egy Question, vegyesen jön a többi típussal; egy Sorrendezővel a tartomány gyakorolható.
-- [ ] A kezdő sorrend kevert, a helyes elemek sosem a helyes sorrendjükben követik egymást (determinisztikusan, a Többválasztásos keverésének mintájára).
-- [ ] A kiválasztás sorszámot ad, és a kiválasztottak sorába teszi az elemet; a visszavétel középről is működik, felzárkózással, az elem az eredeti helyére kerül.
-- [ ] A „Kész” pontozása: jó sorrend = 100%; rossz sorrend, kiválasztott zavaró, kimaradt helyes elem és üres válasz = 0%.
-- [ ] A pillanatképben a visszajelzés: jelölés, helyes sorszám, halványítás; lejárt időnél minden helyes elem `wrong`.
-- [ ] Kiértékelés után a koppintás hatástalan.
-- [ ] Felolvasás: kérdés megjelenéskor, elem kiválasztáskor (`speak_answer`), visszavételkor csend, `readAloud` kiértékelés előtt is, kiértékelés után csak a Block hangja; auto-advance 2 s a pontozástól.
-- [ ] Practice-tesztek (`createPractice`) a Többválasztásos tesztek párjaként.
-- [ ] Képernyő: sorszám-jelvény, felül a kiválasztottak, tördelés, görgetés, „Kész” a láblécben. Telefonon kézi ellenőrzés, a seed history 3. szintjének „Tedd időrendbe…” kérdésével.
-- [ ] A Glossary **Playable type** bejegyzése frissítve.
+- [x] Az `ordered` játszható típus, egy Block egy Question, vegyesen jön a többi típussal; egy Sorrendezővel a tartomány gyakorolható.
+- [x] A kezdő sorrend kevert, a helyes elemek sosem a helyes sorrendjükben követik egymást (determinisztikusan, a Többválasztásos keverésének mintájára).
+- [x] A kiválasztás sorszámot ad, és a kiválasztottak sorába teszi az elemet; a visszavétel középről is működik, felzárkózással, az elem az eredeti helyére kerül.
+- [x] A „Kész” pontozása: jó sorrend = 100%; rossz sorrend, kiválasztott zavaró, kimaradt helyes elem és üres válasz = 0%.
+- [x] A pillanatképben a visszajelzés: jelölés, helyes sorszám, halványítás; lejárt időnél minden helyes elem `wrong`.
+- [x] Kiértékelés után a koppintás hatástalan.
+- [x] Felolvasás: kérdés megjelenéskor, elem kiválasztáskor (`speak_answer`), visszavételkor csend, `readAloud` kiértékelés előtt is, kiértékelés után csak a Block hangja; auto-advance 2 s a pontozástól.
+- [x] Practice-tesztek (`createPractice`) a Többválasztásos tesztek párjaként.
+- [ ] Képernyő: sorszám-jelvény, felül a kiválasztottak, tördelés, görgetés, „Kész” a láblécben. Telefonon kézi ellenőrzés, a seed history 3. szintjének „Tedd időrendbe…” kérdésével. *(A képernyő elkészült; a telefonos kézi ellenőrzés még hátravan.)*
+- [x] A Glossary **Playable type** bejegyzése frissítve.
+
+## Comments
+
+**2026-11-24:** Kész. Az `ordered` bekerült a játszható típusok közé (Blockonként 1 Question). Kiválasztás és visszavétel: a meglévő `toggle(item)` a megjelenített index szerint, a kiválasztás sorrendjét a `chosen` tárolja; „Kész”: `close()`. A pillanatkép új `ordered` nézete: `items` (előbb a kiválasztottak `position` sorszámmal, utána a többi a kezdő kevert sorrendben), kiértékelés után `mark`, `rightPosition` és `faded`. A kezdő keverés (`shuffledOutOfOrder`) a helyes elemeket a helyükön eggyel körbeforgatja, ha a húzás a helyes sorrendjükben hagyta őket. Felolvasás és auto-advance a többválasztásos szabályai szerint. A képernyőn `Ordered` komponens: a sorszám jelvényben, a helyes sorszám „→ n.” formában az elem végén. A régi engine-tesztek, amelyek az `ordered`-et nem játszható példaként használták, átírva. Frissítve: docs/practice-modul.md, GLOSSARY.md (Playable type). Hátravan: kézi ellenőrzés telefonon.

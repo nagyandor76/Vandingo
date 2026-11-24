@@ -4,7 +4,7 @@
 export type QuestionType = 'true-false' | 'word-matching' | 'spelling' | 'multiple-choice' | 'ordered'
 
 /** The question types a Practice can present, with the number of Questions in one whole Block. */
-const blockSizes: Partial<Record<QuestionType, number>> = { 'true-false': 3, 'word-matching': 5, spelling: 1, 'multiple-choice': 1 }
+const blockSizes: Partial<Record<QuestionType, number>> = { 'true-false': 3, 'word-matching': 5, spelling: 1, 'multiple-choice': 1, ordered: 1 }
 
 /**
  * The playable types a Practice draws from, given a range's Question count per type: a type is used
@@ -56,7 +56,7 @@ export interface BlockQuestion {
   placed?: (number | undefined)[]
   /** Spelling: the letters (by their place in the word) holding a tile, in the order the tiles were placed. */
   placingOrder?: number[]
-  /** Multiple-choice: the indices in `options` of the chosen options. */
+  /** Multiple-choice and ordered: the indices in `options` of the chosen options, in the order they were chosen. */
   chosen?: number[]
 }
 
@@ -77,7 +77,10 @@ export interface Block {
   meaningOrder?: number[]
   /** Spelling: the lower-case letters on the tiles, in the order they are shown: the word's letters and two extras. */
   tiles?: string[]
-  /** Multiple-choice: the indices in the Question's `options`, in the order the options are shown. */
+  /**
+   * Multiple-choice: the indices in the Question's `options`, in the order the options are shown. Ordered: the same,
+   * in the order the items are shown before any is chosen.
+   */
   optionOrder?: number[]
 }
 
@@ -175,6 +178,51 @@ export function multipleChoiceView(block: Block): MultipleChoiceView {
   }
 }
 
+/** One item of an ordered Block as the Participant sees it. */
+export interface OrderedItem {
+  text: string
+  /** A chosen item: its place in the order the Participant built, from 1. */
+  position?: number
+  /**
+   * Set once the Block is scored, on a right answer and on a chosen item: `right` for a right answer in its right place,
+   * `wrong` for a chosen item that is no right answer, and for a right answer chosen in another place or missed. When
+   * time ran out before „Kész”, every right answer is `wrong`, as none was answered in time.
+   */
+  mark?: 'right' | 'wrong'
+  /** Once the Block is scored, on a right answer marked `wrong`: its place in the right order, from 1. */
+  rightPosition?: number
+  /** Once the Block is scored, an item left out of the scoring: neither chosen nor a right answer. */
+  faded: boolean
+}
+
+/** An ordered Block as the Participant sees it: the question, its chosen items in order, then the rest as shuffled. */
+export interface OrderedView {
+  text: string
+  items: OrderedItem[]
+  /** The Question can be read aloud: whenever it has a `speak_text`. */
+  hearable: boolean
+}
+
+/** The ordered Block on screen as the Participant sees it. */
+export function orderedView(block: Block): OrderedView {
+  const { question, chosen = [] } = onlyQuestion(block)
+  const options = question.options ?? []
+  return {
+    text: question.text,
+    items: shownOptions(block).map((option): OrderedItem => {
+      const text = options[option]
+      const position = chosen.indexOf(option) + 1
+      const shown = { text, ...(position > 0 && { position }) }
+      const rightPosition = question.answer.indexOf(text) + 1
+      if (!block.closed) return { ...shown, faded: false }
+      if (rightPosition === 0) return position > 0 ? { ...shown, mark: 'wrong', faded: false } : { ...shown, faded: true }
+      if (position === rightPosition && !block.timedOut) return { ...shown, mark: 'right', faded: false }
+      return { ...shown, mark: 'wrong', rightPosition, faded: false }
+    }),
+    hearable: hearable(block),
+  }
+}
+
 /** The scores of a finished Practice: what its Result records, apart from who, what and when. */
 export interface PracticeResult {
   /** The number of selected Questions, even if time ran out before some were shown. */
@@ -266,15 +314,15 @@ export function answer(state: PracticeState, questionIndex: number, value: TrueF
 
 /**
  * Reads aloud the topmost unanswered statement of the current true–false Block when it becomes the topmost
- * for the first time; without a `speak_text` it stays silent rather than reading the one below. A multiple-choice
- * Question is read once, as its Block appears.
+ * for the first time; without a `speak_text` it stays silent rather than reading the one below. A multiple-choice or
+ * ordered Question is read once, as its Block appears.
  */
 function announce(state: PracticeState): PracticeState {
   const block = currentBlock(state)
   if (!block || block.closed) return state
   const topIndex =
     block.type === 'true-false' ? block.questions.findIndex((entry) => entry.given === undefined)
-    : block.type === 'multiple-choice' ? 0
+    : block.type === 'multiple-choice' || block.type === 'ordered' ? 0
     : -1
   if (topIndex < 0 || block.questions[topIndex].announced) return state
   const questions = block.questions.map((entry, i) => (i === topIndex ? { ...entry, announced: true } : entry))
@@ -352,7 +400,7 @@ const isFullyPaired = (block: Block) => block.questions.every((entry) => entry.p
 /**
  * Closes and scores the current Block; after the last one the Practice has its Result.
  * A word-matching Block closes only once every word is paired, a spelling Block once every letter is placed;
- * a true–false or multiple-choice Block whenever the Participant is done („Kész”).
+ * a true–false, multiple-choice or ordered Block whenever the Participant is done („Kész”).
  */
 export function closeBlock(state: PracticeState): PracticeState {
   const block = currentBlock(state)
@@ -379,8 +427,8 @@ export function tick(state: PracticeState): PracticeState {
 const elapsedMs = (state: PracticeState) => state.clock() - state.startedAt
 
 /**
- * Scores the current Block: `submitted` by the Participant, or cut short as time ran out. A multiple-choice Question
- * not submitted is wrong, whatever is chosen.
+ * Scores the current Block: `submitted` by the Participant, or cut short as time ran out. A multiple-choice or ordered
+ * Question not submitted is wrong, whatever is chosen.
  */
 function scoreCurrentBlock(state: PracticeState, { submitted }: { submitted: boolean }): PracticeState {
   const block = currentBlock(state)
@@ -388,6 +436,7 @@ function scoreCurrentBlock(state: PracticeState, { submitted }: { submitted: boo
     if (block.type === 'word-matching') return entry.paired === i
     if (block.type === 'spelling') return lettersRight(entry, block.tiles!).every(Boolean)
     if (block.type === 'multiple-choice') return submitted && optionsRight(entry).every(Boolean)
+    if (block.type === 'ordered') return submitted && orderRight(entry)
     return entry.given === entry.question.answer[0]
   }
   const questions = block.questions.map((entry, i) => ({ ...entry, correct: correctOf(entry, i) }))
@@ -477,6 +526,7 @@ function toBlocks(questions: PracticeQuestion[], random: () => number): Block[] 
       if (type === 'word-matching') block.meaningOrder = shuffledApart([...block.questions.keys()], random)
       if (type === 'spelling') block.tiles = dealTiles(block.questions[0].question.text, random)
       if (type === 'multiple-choice') block.optionOrder = shuffledApart([...(block.questions[0].question.options ?? []).keys()], random)
+      if (type === 'ordered') block.optionOrder = shuffledOutOfOrder(block.questions[0].question, random)
       offset += count
       return block
     })
@@ -495,13 +545,25 @@ function toBlocks(questions: PracticeQuestion[], random: () => number): Block[] 
 }
 
 /**
- * Chooses an option of the current multiple-choice Block, given by its place among the options shown, or lets go
- * of it if it is chosen; a scored Block ignores it. A chosen option is read aloud if the Question has a `speak_answer`.
+ * The indices in the Question's `options` of a multiple-choice or ordered Block, in the order they are shown. An ordered
+ * Block shows its chosen items first, in the order they were chosen, then the rest in their shuffled order.
+ */
+function shownOptions(block: Block): number[] {
+  if (block.type !== 'ordered') return block.optionOrder!
+  const chosen = onlyQuestion(block).chosen ?? []
+  return [...chosen, ...block.optionOrder!.filter((option) => !chosen.includes(option))]
+}
+
+/**
+ * Chooses an option of the current multiple-choice or ordered Block, given by its place among the options shown, or
+ * lets go of it if it is chosen; a scored Block ignores it. A chosen option is read aloud if the Question has a
+ * `speak_answer`. An ordered Block's chosen item goes after the ones chosen before it; one let go of goes back to its
+ * own place among the rest, and those after it move up.
  */
 export function toggle(state: PracticeState, option: number): PracticeState {
   const block = currentBlock(state)
-  if (block.closed || block.type !== 'multiple-choice') return state
-  const index = block.optionOrder![option]
+  if (block.closed || (block.type !== 'multiple-choice' && block.type !== 'ordered')) return state
+  const index = shownOptions(block)[option]
   if (index === undefined) return state
   const entry = onlyQuestion(block)
   const chosen = entry.chosen ?? []
@@ -567,6 +629,10 @@ function takeBackLetter(state: PracticeState, letter: number): PracticeState {
 const optionsRight = ({ question, chosen = [] }: BlockQuestion) =>
   (question.options ?? []).map((option, i) => chosen.includes(i) === question.answer.includes(option))
 
+/** The chosen items of an ordered Question are exactly its right answers, in their right order. */
+const orderRight = ({ question, chosen = [] }: BlockQuestion) =>
+  chosen.length === question.answer.length && chosen.every((option, i) => question.options?.[option] === question.answer[i])
+
 /** Every letter slot of the spelling word holds a tile; `placed` has one entry per letter once a tile is placed. */
 const isFullySpelled = (block: Block) => {
   const { placed } = block.questions[0]
@@ -602,6 +668,20 @@ function dealTiles(text: string, random: () => number): string[] {
 function shuffledApart(indices: number[], random: () => number): number[] {
   const order = shuffle(indices, random)
   return order.every((index, i) => index === indices[i]) ? [...order.slice(1), order[0]] : order
+}
+
+/**
+ * Shuffles the items of an ordered Question so that the right ones never follow each other in their right order, even
+ * with other items between them: if the draw left them so, the right items move round among their places by one.
+ */
+function shuffledOutOfOrder({ options = [], answer }: PracticeQuestion, random: () => number): number[] {
+  const order = shuffle([...options.keys()], random)
+  const rightPlaces = order.flatMap((option, place) => (answer.includes(options[option]) ? [place] : []))
+  const rightShown = rightPlaces.map((place) => options[order[place]])
+  if (rightShown.some((text, i) => text !== answer[i])) return order
+  const moved = [...order]
+  rightPlaces.forEach((place, i) => (moved[place] = order[rightPlaces[(i + 1) % rightPlaces.length]]))
+  return moved
 }
 
 /** Fisher–Yates shuffle into a new array. */

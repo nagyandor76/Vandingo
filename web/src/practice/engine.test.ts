@@ -106,8 +106,8 @@ describe('Practice engine', () => {
     expect(shownTexts(state).sort()).toEqual(['Állítás 1', 'Állítás 2', 'Állítás 3', 'Állítás 4', 'Állítás 5'])
   })
 
-  it('selects only playable types, and only those that fill a whole Block in the range', () => {
-    const others: PracticeQuestion[] = [{ type: 'ordered', text: 'Sorrend', options: ['a', 'b'], answer: ['a', 'b'], time: 10 }]
+  it('selects only the types that fill a whole Block in the range', () => {
+    const others = words(4)
 
     expect(shownTexts(start([...statements(3), ...others])).sort()).toEqual(['Állítás 1', 'Állítás 2', 'Állítás 3'])
     expect(shownTexts(start([...statements(2), ...others]))).toEqual([])
@@ -401,9 +401,8 @@ describe('usable types of a range', () => {
     expect(usableTypes({ 'true-false': 3, 'word-matching': 4 })).toEqual(['true-false'])
   })
 
-  it('never keeps a type that is not playable, and leaves nothing to start when no Block fills up', () => {
-    expect(usableTypes({ ordered: 10 })).toEqual([])
-    expect(usableTypes({ 'multiple-choice': 1, ordered: 10 })).toEqual(['multiple-choice'])
+  it('keeps a single-Question type with one Question, and leaves nothing to start when no Block fills up', () => {
+    expect(usableTypes({ 'multiple-choice': 1, ordered: 1 })).toEqual(['multiple-choice', 'ordered'])
     expect(usableTypes({ 'true-false': 2, 'word-matching': 4 })).toEqual([])
   })
 })

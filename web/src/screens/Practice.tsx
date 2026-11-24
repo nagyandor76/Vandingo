@@ -8,6 +8,7 @@ import {
   type Block,
   type BlockQuestion,
   type MultipleChoiceView,
+  type OrderedView,
   type Practice as PracticeModule,
   type PracticeResult,
   type PracticeSnapshot,
@@ -137,6 +138,8 @@ export default function Practice() {
             onToggle={practice.toggle}
             onReadAloud={() => practice.readAloud(0)}
           />
+        ) : block.type === 'ordered' && snapshot.ordered ? (
+          <Ordered ordered={snapshot.ordered} onToggle={practice.toggle} onReadAloud={() => practice.readAloud(0)} />
         ) : (
           block.questions.map((entry, i) => (
             <Statement
@@ -201,6 +204,7 @@ const titles: Partial<Record<Block['type'], string>> = {
   'word-matching': 'Párosítsd össze!',
   spelling: 'Rakd ki angolul!',
   'multiple-choice': 'Válaszd ki a helyeseket!',
+  ordered: 'Tedd sorba!',
 }
 
 /** What to do in a Block that is scored by itself, without a „Kész” button. */
@@ -338,16 +342,56 @@ function MultipleChoice({ multipleChoice, onToggle, onReadAloud }: {
 }
 
 /**
+ * An ordered Block: the question, the chosen items on top with their number in the order built, then the rest.
+ * A tap on an item gives it the next number and moves it up; a tap on a chosen one takes it back to its place,
+ * the ones after it moving up. „Kész” scores the Block. Once scored, a right item in its right place turns green;
+ * a chosen wrong item turns red; a right item in another place or missed turns red with its right number beside it;
+ * the rest fade. Long items wrap, and the page scrolls above the footer. 🔊 reads the question again if it has a reading.
+ */
+function Ordered({ ordered, onToggle, onReadAloud }: {
+  ordered: OrderedView
+  onToggle: (item: number) => void
+  onReadAloud: () => void
+}) {
+  return (
+    <Stack spacing={1.25}>
+      <Typography variant="h3" component="p" sx={{ fontWeight: 500, mb: 0.5, overflowWrap: 'anywhere' }}>
+        {ordered.text}
+      </Typography>
+      {ordered.hearable && (
+        <ButtonBase aria-label="Felolvasás" onClick={onReadAloud} sx={{ width: 44, height: 44, fontSize: 22, borderRadius: 1, alignSelf: 'flex-start' }}>
+          🔊
+        </ButtonBase>
+      )}
+      {ordered.items.map((item, i) => (
+        <Tile
+          key={item.text}
+          text={item.text}
+          pairNumber={item.position}
+          tone={item.mark === 'right' ? 'success' : item.mark === 'wrong' ? 'error' : undefined}
+          selected={false}
+          faded={item.faded}
+          rightNumber={item.rightPosition}
+          onClick={() => onToggle(i)}
+        />
+      ))}
+    </Stack>
+  )
+}
+
+/**
  * One word, meaning or option: a paired one shows its pair's number in a faded green, a scored one green or red.
  * A checked one shows a ✓ where a pair's number goes. A faded one is left out of the scoring and can no longer be tapped.
+ * A scored ordered item in the wrong place shows its right number at the end.
  */
-function Tile({ text, pairNumber, tone, selected, checked = false, faded = false, onClick }: {
+function Tile({ text, pairNumber, tone, selected, checked = false, faded = false, rightNumber, onClick }: {
   text: string
   pairNumber?: number
   tone?: 'success' | 'error'
   selected: boolean
   checked?: boolean
   faded?: boolean
+  rightNumber?: number
   onClick: () => void
 }) {
   const theme = useTheme()
@@ -397,6 +441,14 @@ function Tile({ text, pairNumber, tone, selected, checked = false, faded = false
         </Box>
       )}
       <Typography sx={{ minWidth: 0, fontWeight: 600, overflowWrap: 'anywhere' }}>{text}</Typography>
+      {rightNumber !== undefined && (
+        <Typography
+          aria-label={`Helyesen: ${rightNumber}.`}
+          sx={{ flex: 'none', ml: 'auto', pl: 1, fontWeight: 700, color: tone ? `${tone}.main` : 'text.secondary', whiteSpace: 'nowrap' }}
+        >
+          → {rightNumber}.
+        </Typography>
+      )}
     </ButtonBase>
   )
 }

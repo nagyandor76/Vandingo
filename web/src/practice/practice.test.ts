@@ -1060,3 +1060,267 @@ describe('a multiple-choice Block', () => {
     })
   })
 })
+
+describe('an ordered Block', () => {
+  const orderedQuestion = (text: string, options: string[], answer: string[], speak_text?: string): PracticeQuestion => ({
+    type: 'ordered',
+    text,
+    options,
+    answer,
+    time: 20,
+    ...(speak_text && { speak_text }),
+  })
+  const events = orderedQuestion(
+    'Tedd időrendbe!',
+    ['Honfoglalás', 'Tatárjárás', 'Mohácsi csata', 'Holdra szállás'],
+    ['Honfoglalás', 'Tatárjárás', 'Mohácsi csata'],
+  )
+
+  /** The running snapshot's ordered Block, as the Participant sees it. */
+  const orderedOf = (p: Practice) => {
+    const snapshot = p.getSnapshot()
+    if (snapshot.phase !== 'running' || !snapshot.ordered) throw new Error('no ordered Block on screen')
+    return snapshot.ordered
+  }
+  const texts = (p: Practice) => orderedOf(p).items.map((item) => item.text)
+  /** Taps the items with these texts, one after the other. */
+  const pick = (p: Practice, ...picked: string[]) => {
+    for (const text of picked) p.toggle(texts(p).indexOf(text))
+  }
+
+  it('is playable with a single Question, showing its text and its items shuffled, none chosen', async () => {
+    // Fisher–Yates over 4 items draws 3 times: swap the last with the first, then leave the rest in place.
+    const draws = [0, 0.999999, 0.999999]
+    const p = open(memoryData({ questions: [events] }).data, undefined, () => draws.shift() ?? 0.5)
+    await settle()
+
+    expect(orderedOf(p)).toEqual({
+      text: 'Tedd időrendbe!',
+      items: [
+        { text: 'Holdra szállás', faded: false },
+        { text: 'Tatárjárás', faded: false },
+        { text: 'Mohácsi csata', faded: false },
+        { text: 'Honfoglalás', faded: false },
+      ],
+      hearable: false,
+    })
+  })
+
+  it('never shows the right items in their right order, even when the shuffle leaves them in place', async () => {
+    const p = open(memoryData({ questions: [events] }).data, undefined, inOrder)
+    await settle()
+
+    expect(texts(p)).toEqual(['Tatárjárás', 'Mohácsi csata', 'Honfoglalás', 'Holdra szállás'])
+  })
+
+  it('never shows the right items in their right order, not even with another item between them', async () => {
+    // Swap the last two, then leave the rest in place: Honfoglalás, Tatárjárás, Holdra szállás, Mohácsi csata.
+    const draws = [0.6, 0.999999, 0.999999]
+    const p = open(memoryData({ questions: [events] }).data, undefined, () => draws.shift() ?? 0.5)
+    await settle()
+
+    expect(texts(p)).toEqual(['Tatárjárás', 'Mohácsi csata', 'Holdra szállás', 'Honfoglalás'])
+  })
+
+  it('numbers a tapped item and moves it up, after the items chosen before it', async () => {
+    const p = open(memoryData({ questions: [events] }).data, undefined, inOrder)
+    await settle()
+
+    pick(p, 'Honfoglalás', 'Holdra szállás')
+
+    expect(orderedOf(p).items).toEqual([
+      { text: 'Honfoglalás', position: 1, faded: false },
+      { text: 'Holdra szállás', position: 2, faded: false },
+      { text: 'Tatárjárás', faded: false },
+      { text: 'Mohácsi csata', faded: false },
+    ])
+    expect(p.getSnapshot()).toMatchObject({ block: { closed: false } })
+  })
+
+  it('takes back any chosen item to its own place, the ones after it moving up', async () => {
+    const p = open(memoryData({ questions: [events] }).data, undefined, inOrder)
+    await settle()
+    pick(p, 'Holdra szállás', 'Mohácsi csata', 'Honfoglalás')
+
+    pick(p, 'Mohácsi csata')
+
+    expect(orderedOf(p).items).toEqual([
+      { text: 'Holdra szállás', position: 1, faded: false },
+      { text: 'Honfoglalás', position: 2, faded: false },
+      { text: 'Tatárjárás', faded: false },
+      { text: 'Mohácsi csata', faded: false },
+    ])
+  })
+
+  it('is scored right on „Kész” only with the right items chosen in their right order and nothing else, with one sound', async () => {
+    const tries = [
+      { chosen: ['Honfoglalás', 'Tatárjárás', 'Mohácsi csata'], right: true },
+      { chosen: ['Tatárjárás', 'Honfoglalás', 'Mohácsi csata'], right: false },
+      { chosen: ['Honfoglalás', 'Tatárjárás', 'Mohácsi csata', 'Holdra szállás'], right: false },
+      { chosen: ['Honfoglalás', 'Tatárjárás'], right: false },
+      { chosen: [], right: false },
+    ]
+    for (const { chosen, right } of tries) {
+      const { audio, calls } = recordingAudio()
+      const { data, saved } = memoryData({ questions: [events] })
+      const p = open(data, audio)
+      await settle()
+
+      pick(p, ...chosen)
+      p.close()
+      p.close()
+      await settle()
+
+      expect(p.getSnapshot()).toMatchObject({ block: { closed: true, allCorrect: right }, correctInBlock: right ? 1 : 0 })
+      expect(calls).toEqual(['stop', `sound ${right ? 'correct' : 'wrong'}`])
+      expect(saved).toMatchObject([{ total: 1, correct: right ? 1 : 0, scorePercent: right ? 100 : 0 }])
+      p.dispose()
+    }
+  })
+
+  it('once scored, marks right items in their right place green, the rest of the right items red with their right place, a chosen wrong item red, fades the rest, and ignores taps', async () => {
+    const p = open(memoryData({ questions: [events] }).data, undefined, inOrder)
+    await settle()
+    pick(p, 'Honfoglalás', 'Mohácsi csata')
+
+    p.close()
+    pick(p, 'Tatárjárás', 'Honfoglalás')
+
+    expect(orderedOf(p).items).toEqual([
+      { text: 'Honfoglalás', position: 1, mark: 'right', faded: false },
+      { text: 'Mohácsi csata', position: 2, mark: 'wrong', rightPosition: 3, faded: false },
+      { text: 'Tatárjárás', mark: 'wrong', rightPosition: 2, faded: false },
+      { text: 'Holdra szállás', faded: true },
+    ])
+  })
+
+  it('once scored, marks a chosen item that is no right answer red, without a right place', async () => {
+    const p = open(memoryData({ questions: [events] }).data, undefined, inOrder)
+    await settle()
+    pick(p, 'Holdra szállás', 'Honfoglalás', 'Tatárjárás', 'Mohácsi csata')
+
+    p.close()
+
+    expect(orderedOf(p).items).toEqual([
+      { text: 'Holdra szállás', position: 1, mark: 'wrong', faded: false },
+      { text: 'Honfoglalás', position: 2, mark: 'wrong', rightPosition: 1, faded: false },
+      { text: 'Tatárjárás', position: 3, mark: 'wrong', rightPosition: 2, faded: false },
+      { text: 'Mohácsi csata', position: 4, mark: 'wrong', rightPosition: 3, faded: false },
+    ])
+  })
+
+  it('is wrong when time runs out before „Kész”, even in the right order, every right item red with its right place', async () => {
+    const { data, saved } = memoryData({ questions: [events] })
+    const p = open(data, undefined, inOrder)
+    await settle()
+    pick(p, 'Honfoglalás', 'Tatárjárás', 'Mohácsi csata')
+
+    await vi.advanceTimersByTimeAsync(20_000)
+
+    expect(p.getSnapshot()).toMatchObject({ timedOut: true, correctInBlock: 0, block: { closed: true, allCorrect: false } })
+    expect(saved).toMatchObject([{ total: 1, correct: 0, scorePercent: 0 }])
+    expect(orderedOf(p).items).toEqual([
+      { text: 'Honfoglalás', position: 1, mark: 'wrong', rightPosition: 1, faded: false },
+      { text: 'Tatárjárás', position: 2, mark: 'wrong', rightPosition: 2, faded: false },
+      { text: 'Mohácsi csata', position: 3, mark: 'wrong', rightPosition: 3, faded: false },
+      { text: 'Holdra szállás', faded: true },
+    ])
+  })
+
+  it('comes one Question per Block, each once, mixed with the Blocks of other types', async () => {
+    const steps = orderedQuestion('Tedd sorba!', ['egy', 'kettő', 'három'], ['egy', 'kettő', 'három'])
+    const cities: PracticeQuestion = { type: 'multiple-choice', text: 'Melyik város?', options: ['Pest', 'Duna'], answer: ['Pest'], time: 20 }
+    const p = open(memoryData({ questions: [...statements(3), events, steps, cities] }).data, undefined, Math.random)
+    await settle()
+
+    expect(p.getSnapshot()).toMatchObject({ blockCount: 4 })
+    const shown: string[] = []
+    for (let i = 0; i < 4; i++) {
+      const snapshot = p.getSnapshot()
+      if (snapshot.phase !== 'running') throw new Error('not running')
+      shown.push(snapshot.block.type === 'ordered' ? orderedOf(p).text : snapshot.block.type)
+      expect(snapshot.block.questions).toHaveLength(snapshot.block.type === 'true-false' ? 3 : 1)
+      p.close()
+      p.next()
+    }
+    expect(shown.sort()).toEqual(['Tedd időrendbe!', 'Tedd sorba!', 'multiple-choice', 'true-false'])
+  })
+
+  describe('reading aloud', () => {
+    const spoken = orderedQuestion('Put them in order!', ['one', 'two', 'ten'], ['one', 'two'], 'en-GB')
+
+    it('reads the Question once as its Block appears, first or moved on to', async () => {
+      const { audio, calls, endSound } = recordingAudio()
+      const p = open(memoryData({ questions: [spoken, { ...spoken, text: 'Order them!' }] }).data, audio)
+      await settle()
+      expect(calls).toEqual(['speak Put them in order!'])
+
+      p.close()
+      await endSound()
+      p.next()
+
+      expect(calls).toEqual(['speak Put them in order!', 'stop', 'sound wrong', 'speak Order them!'])
+    })
+
+    it('reads an item in the language of `speak_answer` as it is chosen, never as it is taken back, nor once scored', async () => {
+      const { audio, calls, endSound } = recordingAudio()
+      const p = open(memoryData({ questions: [{ ...events, speak_answer: 'hu-HU' }] }).data, audio)
+      await settle()
+
+      pick(p, 'Tatárjárás', 'Honfoglalás', 'Tatárjárás')
+      p.close()
+      await endSound()
+      pick(p, 'Mohácsi csata')
+
+      expect(calls).toEqual(['speak Tatárjárás', 'speak Honfoglalás', 'stop', 'sound wrong'])
+    })
+
+    it('reads the Question again when asked, before „Kész” too, but reads nothing after the Block sound', async () => {
+      const { audio, calls, endSound, endReading } = recordingAudio()
+      const p = open(memoryData({ questions: [spoken] }).data, audio)
+      await settle()
+      expect(orderedOf(p).hearable).toBe(true)
+
+      p.readAloud(0)
+      await endReading()
+      await endReading()
+      p.close()
+      await endSound()
+      p.readAloud(0)
+
+      expect(calls).toEqual(['speak Put them in order!', 'speak Put them in order!', 'stop', 'sound wrong', 'speak Put them in order!'])
+    })
+
+    it('with auto_advance, moves on 2 seconds after scoring, whether or not the Question has a reading', async () => {
+      const { audio } = recordingAudio()
+      const questions = [spoken, events, { ...events, text: 'Tedd sorba!' }]
+      const p = open(memoryData({ subjects: [{ ...history, auto_advance: true }], questions }).data, audio)
+      await settle()
+
+      p.close()
+      await vi.advanceTimersByTimeAsync(1900)
+      expect(p.getSnapshot()).toMatchObject({ blockIndex: 0 })
+      await vi.advanceTimersByTimeAsync(100)
+      expect(p.getSnapshot()).toMatchObject({ blockIndex: 1 })
+
+      p.close()
+      await vi.advanceTimersByTimeAsync(2000)
+      expect(p.getSnapshot()).toMatchObject({ blockIndex: 2 })
+    })
+
+    it('with auto_advance, stays on the Question when time runs out, with only the Block sound', async () => {
+      const { audio, calls, endSound, endReading } = recordingAudio()
+      const questions = [{ ...spoken, time: 1 }, { ...events, time: 1 }]
+      const p = open(memoryData({ subjects: [{ ...history, auto_advance: true }], questions }).data, audio)
+      await settle()
+
+      await vi.advanceTimersByTimeAsync(2000)
+      await endReading()
+      await endSound()
+      await vi.advanceTimersByTimeAsync(4000)
+
+      expect(calls).toEqual(['speak Put them in order!', 'stop', 'sound wrong'])
+      expect(p.getSnapshot()).toMatchObject({ phase: 'running', blockIndex: 0, timedOut: true })
+    })
+  })
+})
