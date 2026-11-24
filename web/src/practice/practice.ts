@@ -6,45 +6,42 @@ import { quizNamesOf } from '../resultLabels.ts'
 import {
   act,
   closeBlock,
+  closesByHand,
   currentBlock,
   isPassed,
-  multipleChoiceView,
   next,
-  orderedView,
   readAloud,
   readOnlyOnceScored,
-  spellingView,
   startPractice,
   tick,
+  viewOf,
   type Block,
-  type MultipleChoiceView,
-  type OrderedView,
+  type BlockView,
   type PracticeQuestion,
   type PracticeResult,
   type PracticeState,
-  type Selection,
   type Side,
   type Speech,
-  type SpellingView,
   type TrueFalseAnswer,
 } from './engine.ts'
 
 // What a screen needs to render a Practice, so it never reaches into the engine itself.
 export type {
-  Block,
-  BlockQuestion,
+  BlockView,
+  Mark,
   MultipleChoiceOption,
   MultipleChoiceView,
   OrderedItem,
   OrderedView,
   PracticeResult,
-  Selection,
   Side,
   SpellingSlot,
   SpellingView,
   TrueFalseAnswer,
-  TrueFalseEntry,
-  WordMatchingBlock,
+  TrueFalseStatement,
+  TrueFalseView,
+  WordMatchingTile,
+  WordMatchingView,
 } from './engine.ts'
 
 /** How often the countdown follows the clock. */
@@ -94,20 +91,23 @@ export type PracticeSnapshot =
   | {
       phase: 'running'
       subjectName: string
-      block: Block
       blockIndex: number
       blockCount: number
       remainingSeconds: number
       /** The share of Blocks scored, from 0 to 1. */
       progress: number
+      /** The Block on screen as the Participant sees it, by its type. */
+      view: BlockView
+      /** The Block on screen is scored: it can no longer be answered. */
+      closed: boolean
+      /** Set once the Block on screen is scored: every answer was correct. */
+      allCorrect?: boolean
+      /** The correct answers of the Block on screen; none before it is scored. */
       correctInBlock: number
-      selection?: Selection
-      /** A spelling Block: the word's meaning, its answer line and its tiles. */
-      spelling?: SpellingView
-      /** A multiple-choice Block: the question and its options, in the order they are shown. */
-      multipleChoice?: MultipleChoiceView
-      /** An ordered Block: the question, its chosen items in the order built, then the rest as shuffled. */
-      ordered?: OrderedView
+      /** The number of Questions in the Block on screen. */
+      questionCount: number
+      /** The Block on screen is closed with „Kész”; the others close by themselves once the Participant is done. */
+      closesByHand: boolean
       /** The Practice has its Result: the last Block is scored, or time ran out. */
       resultReady: boolean
       timedOut: boolean
@@ -170,16 +170,16 @@ export function createPractice(choice: PracticeChoice, { data, audio, random = M
     return {
       phase: 'running',
       subjectName,
-      block,
       blockIndex: state.blockIndex,
       blockCount: state.blocks.length,
       remainingSeconds: state.remainingSeconds,
       progress: (state.blockIndex + (block.closed ? 1 : 0)) / state.blocks.length,
+      view: viewOf(block),
+      closed: block.closed,
+      ...(block.allCorrect !== undefined && { allCorrect: block.allCorrect }),
       correctInBlock: block.questions.filter((entry) => entry.correct).length,
-      selection: block.type === 'word-matching' ? block.selection : undefined,
-      ...(block.type === 'spelling' && { spelling: spellingView(block) }),
-      ...(block.type === 'multiple-choice' && { multipleChoice: multipleChoiceView(block) }),
-      ...(block.type === 'ordered' && { ordered: orderedView(block) }),
+      questionCount: block.questions.length,
+      closesByHand: closesByHand(block),
       resultReady: state.result !== undefined,
       timedOut: state.result !== undefined && state.remainingSeconds === 0,
     }

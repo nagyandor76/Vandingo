@@ -25,6 +25,7 @@ export interface OrderedItem {
 
 /** An ordered Block as the Participant sees it: the question, its chosen items in order, then the rest as shuffled. */
 export interface OrderedView {
+  type: 'ordered'
   text: string
   items: OrderedItem[]
   /** The Question can be read aloud: whenever it has a `speak_text`. */
@@ -38,10 +39,11 @@ function shownItems(block: OrderedBlock): number[] {
 }
 
 /** The ordered Block on screen as the Participant sees it. */
-export function orderedView(block: OrderedBlock): OrderedView {
+function orderedView(block: OrderedBlock): OrderedView {
   const { question, chosen = [] } = block.questions[0]
   const options = question.options ?? []
   return {
+    type: 'ordered',
     text: question.text,
     items: shownItems(block).map((option): OrderedItem => {
       const text = options[option]
@@ -75,7 +77,7 @@ function shuffledOutOfOrder({ options = [], answer }: PracticeQuestion, random: 
 const orderRight = ({ question, chosen = [] }: OptionEntry) =>
   chosen.length === question.answer.length && chosen.every((option, i) => question.options?.[option] === question.answer[i])
 
-export const ordered: QuestionTypeRules<OrderedBlock> = {
+export const ordered: QuestionTypeRules<OrderedBlock, OrderedView> = {
   blockSize,
   form: (questions, random) => formBlock('ordered', questions, shuffledOutOfOrder(questions[0], random)),
   announce: announceQuestion,
@@ -85,10 +87,12 @@ export const ordered: QuestionTypeRules<OrderedBlock> = {
    * of a chosen one, which goes back to its own place among the rest, and those after it move up.
    */
   act: (block, action) => (action.verb === 'toggle' ? toggleChosen(block, shownItems(block), action.option) : undefined),
+  closesByHand: true,
   closable: () => true,
   /** Right only if submitted with the right items chosen in their right order and nothing else. */
   score: (block, submitted) => ({
     ...block,
     questions: block.questions.map((entry) => ({ ...entry, correct: submitted && orderRight(entry) })),
   }),
+  view: orderedView,
 }

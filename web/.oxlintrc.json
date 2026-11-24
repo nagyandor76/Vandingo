@@ -7,7 +7,7 @@
   },
   "overrides": [
     {
-      "files": ["src/screens/Practice.tsx"],
+      "files": ["src/screens/Practice.tsx", "src/screens/practice/**"],
       "rules": {
         "no-restricted-imports": [
           "error",

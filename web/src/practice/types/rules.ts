@@ -57,6 +57,9 @@ export type Action =
   | { verb: 'takeBack'; place: number }
   | { verb: 'takeBackLast' }
 
+/** How a scored answer shows: `right`, or `wrong`. */
+export type Mark = 'right' | 'wrong'
+
 /** What an action did to a Block. */
 export interface Moved<B> {
   block: B
@@ -67,7 +70,7 @@ export interface Moved<B> {
 }
 
 /** Everything a Question type knows; the engine carries the rest of a Practice. */
-export interface QuestionTypeRules<B extends BlockOf<QuestionType, Entry>> {
+export interface QuestionTypeRules<B extends BlockOf<QuestionType, Entry>, V extends { type: QuestionType }> {
   /** The number of Questions in one whole Block; a type is playable in a range holding at least one whole Block. */
   blockSize: number
   /**
@@ -88,6 +91,8 @@ export interface QuestionTypeRules<B extends BlockOf<QuestionType, Entry>> {
   readOnlyOnceScored: boolean
   /** What an action does to a Block that is not closed; an action that does not fit leaves it undefined. */
   act(block: B, action: Action): Moved<B> | undefined
+  /** The Participant closes the Block with „Kész”; otherwise it closes by itself once the Participant is done. */
+  closesByHand: boolean
   /** The Block can be closed now: by „Kész”, or by itself once the Participant is done. */
   closable(block: B): boolean
   /**
@@ -95,4 +100,6 @@ export interface QuestionTypeRules<B extends BlockOf<QuestionType, Entry>> {
    * It also lets go of whatever was waiting for the Participant's next action.
    */
   score(block: B, submitted: boolean): B
+  /** The Block as the Participant sees it: everything the screen shows of it. */
+  view(block: B): V
 }

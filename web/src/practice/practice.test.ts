@@ -451,6 +451,42 @@ describe('what the snapshot tells', () => {
     p.next()
     expect(p.getSnapshot()).toMatchObject({ progress: 0.5, blockIndex: 1, correctInBlock: 0 })
   })
+
+  it('tells for the Block on screen how many Questions it has, and whether „Kész” closes it or it closes by itself', async () => {
+    const pairs = ['alma', 'körte', 'szilva', 'szőlő', 'dinnye'].map((meaning, i): PracticeQuestion => ({ type: 'word-matching', text: `word ${i}`, answer: [meaning], time: 10 }))
+    const questions: PracticeQuestion[] = [
+      ...statements(3),
+      ...pairs,
+      { type: 'spelling', text: 'hi', answer: ['szia'], time: 20 },
+      { type: 'multiple-choice', text: 'Melyik?', options: ['A', 'B'], answer: ['A'], time: 20 },
+      { type: 'ordered', text: 'Sorba!', options: ['A', 'B'], answer: ['A', 'B'], time: 20 },
+    ]
+    const p = open(memoryData({ questions }).data)
+    await settle()
+
+    const shown: [string, number, boolean][] = []
+    for (let i = 0; i < 5; i++) {
+      const { view, questionCount, closesByHand } = runningOf(p)
+      shown.push([view.type, questionCount, closesByHand])
+      if (view.type === 'word-matching') {
+        for (const word of [0, 1, 2, 3, 4]) {
+          p.tap('word', word)
+          p.tap('meaning', word)
+        }
+      } else if (view.type === 'spelling') for (let tile = 0; !runningOf(p).closed; tile++) p.place(tile)
+      else p.close()
+      expect(runningOf(p).closed).toBe(true)
+      p.next()
+    }
+
+    expect(shown.sort()).toEqual([
+      ['multiple-choice', 1, true],
+      ['ordered', 1, true],
+      ['spelling', 1, false],
+      ['true-false', 3, true],
+      ['word-matching', 5, false],
+    ])
+  })
 })
 
 /** The running snapshot, or a failure if the Practice is not running. */
@@ -468,12 +504,33 @@ const resultOf = (p: Practice) => {
 }
 
 describe('a true–false Block', () => {
-  /** The current true–false Block, or a failure if another type is on screen. */
+  /** The current true–false Block as the Participant sees it, or a failure if another type is on screen. */
   const trueFalseOf = (p: Practice) => {
-    const { block } = runningOf(p)
-    if (block.type !== 'true-false') throw new Error('no true–false Block on screen')
-    return block
+    const { view } = runningOf(p)
+    if (view.type !== 'true-false') throw new Error('no true–false Block on screen')
+    return view
   }
+
+  it('shows each statement with the answer given; once scored, marks it, pressing the right answer on a wrong or missing one', async () => {
+    const p = open(memoryData({ questions: [statement('A', 'true', 'hu-HU'), statement('B', 'false'), statement('C', 'true')] }).data)
+    await settle()
+    p.answer(0, 'true')
+    p.answer(1, 'true')
+
+    expect(trueFalseOf(p).statements).toEqual([
+      { text: 'A', hearable: true, given: 'true', pressed: 'true' },
+      { text: 'B', hearable: false, given: 'true', pressed: 'true' },
+      { text: 'C', hearable: false },
+    ])
+
+    p.close()
+
+    expect(trueFalseOf(p).statements).toEqual([
+      { text: 'A', hearable: true, given: 'true', pressed: 'true', mark: 'right' },
+      { text: 'B', hearable: false, given: 'true', pressed: 'false', mark: 'wrong' },
+      { text: 'C', hearable: false, pressed: 'true', mark: 'wrong' },
+    ])
+  })
 
   it('scores a closed Block: a matching answer is correct, a wrong or missing one is not', async () => {
     const p = open(memoryData({ questions: [statement('A', 'true'), statement('B', 'false'), statement('C', 'true')] }).data)
@@ -483,8 +540,8 @@ describe('a true–false Block', () => {
     p.answer(1, 'true')
     p.close()
 
-    expect(trueFalseOf(p).closed).toBe(true)
-    expect(trueFalseOf(p).questions.map((entry) => entry.correct)).toEqual([true, false, false])
+    expect(runningOf(p).closed).toBe(true)
+    expect(trueFalseOf(p).statements.map((statement) => statement.mark === 'right')).toEqual([true, false, false])
   })
 
   it('keeps a closed answer unchanged', async () => {
@@ -495,7 +552,7 @@ describe('a true–false Block', () => {
     p.answer(0, 'true')
     p.answer(1, 'true')
 
-    expect(trueFalseOf(p).questions.map((entry) => [entry.given, entry.correct])).toEqual([
+    expect(trueFalseOf(p).statements.map((statement) => [statement.given, statement.mark === 'right'])).toEqual([
       ['false', false],
       [undefined, false],
       [undefined, false],
@@ -532,8 +589,8 @@ describe('a true–false Block', () => {
     await vi.advanceTimersByTimeAsync(95_000)
 
     expect(runningOf(p).remainingSeconds).toBe(0)
-    expect(trueFalseOf(p).closed).toBe(true)
-    expect(trueFalseOf(p).questions.map((entry) => entry.correct)).toEqual([false, true, false])
+    expect(runningOf(p).closed).toBe(true)
+    expect(trueFalseOf(p).statements.map((statement) => statement.mark === 'right')).toEqual([false, true, false])
     p.next()
     expect(resultOf(p)).toEqual({ total: 9, correct: 4, incorrect: 5, scorePercent: 44, timeLimitSeconds: 90, elapsedSeconds: 90 })
   })
@@ -558,16 +615,16 @@ describe('a true–false Block', () => {
   it('tells whether every answer of a scored Block was correct', async () => {
     const p = open(memoryData({ questions: statements(6) }).data)
     await settle()
-    expect(trueFalseOf(p).allCorrect).toBeUndefined()
+    expect(runningOf(p).allCorrect).toBeUndefined()
 
     for (const i of [0, 1, 2]) p.answer(i, 'true')
     p.close()
-    expect(trueFalseOf(p).allCorrect).toBe(true)
+    expect(runningOf(p).allCorrect).toBe(true)
 
     p.next()
     p.answer(0, 'false')
     p.close()
-    expect(trueFalseOf(p).allCorrect).toBe(false)
+    expect(runningOf(p).allCorrect).toBe(false)
   })
 
   describe('reading aloud', () => {
@@ -624,14 +681,78 @@ describe('a word-matching Block', () => {
   const fruits = [['apple', 'alma'], ['pear', 'körte'], ['plum', 'szilva'], ['grape', 'szőlő'], ['melon', 'dinnye'], ['cherry', 'cseresznye'], ['peach', 'barack']]
   const words = (count: number) => fruits.slice(0, count).map(([english, hungarian]) => wordPair(english, hungarian))
 
-  /** The current word-matching Block, or a failure if another type is on screen. */
+  /** The current word-matching Block as the Participant sees it, or a failure if another type is on screen. */
   const wordMatchingOf = (p: Practice) => {
-    const { block } = runningOf(p)
-    if (block.type !== 'word-matching') throw new Error('no word-matching Block on screen')
-    return block
+    const { view } = runningOf(p)
+    if (view.type !== 'word-matching') throw new Error('no word-matching Block on screen')
+    return view
   }
+
+  it('shows the words in order and the meanings shuffled, a pair numbered alike on both sides, and the tile tapped first', async () => {
+    // Nothing shuffled: the meanings are moved round by one, so they never follow the words.
+    const p = open(memoryData({ questions: words(5) }).data)
+    await settle()
+    pairByTaps(p, 0, 0)
+    p.tap('word', 1)
+
+    expect(wordMatchingOf(p)).toEqual({
+      type: 'word-matching',
+      words: [
+        { text: 'apple', index: 0, pair: 1, selected: false },
+        { text: 'pear', index: 1, selected: true },
+        { text: 'plum', index: 2, selected: false },
+        { text: 'grape', index: 3, selected: false },
+        { text: 'melon', index: 4, selected: false },
+      ],
+      meanings: [
+        { text: 'körte', index: 1, selected: false },
+        { text: 'szilva', index: 2, selected: false },
+        { text: 'szőlő', index: 3, selected: false },
+        { text: 'dinnye', index: 4, selected: false },
+        { text: 'alma', index: 0, pair: 1, selected: false },
+      ],
+    })
+  })
+
+  it('marks each pair of a scored Block right or wrong on both sides, and an unpaired word or meaning wrong', async () => {
+    const p = open(memoryData({ questions: words(5) }).data)
+    await settle()
+    pairByTaps(p, 0, 0)
+    pairByTaps(p, 1, 2)
+
+    await vi.advanceTimersByTimeAsync(50_000)
+
+    expect(wordMatchingOf(p)).toEqual({
+      type: 'word-matching',
+      words: [
+        { text: 'apple', index: 0, pair: 1, selected: false, mark: 'right' },
+        { text: 'pear', index: 1, pair: 2, selected: false, mark: 'wrong' },
+        { text: 'plum', index: 2, selected: false, mark: 'wrong' },
+        { text: 'grape', index: 3, selected: false, mark: 'wrong' },
+        { text: 'melon', index: 4, selected: false, mark: 'wrong' },
+      ],
+      meanings: [
+        { text: 'körte', index: 1, selected: false, mark: 'wrong' },
+        { text: 'szilva', index: 2, pair: 2, selected: false, mark: 'wrong' },
+        { text: 'szőlő', index: 3, selected: false, mark: 'wrong' },
+        { text: 'dinnye', index: 4, selected: false, mark: 'wrong' },
+        { text: 'alma', index: 0, pair: 1, selected: false, mark: 'right' },
+      ],
+    })
+  })
+
   /** For each word of the Block, the Block index of the meaning paired with it. */
-  const pairing = (p: Practice) => wordMatchingOf(p).questions.map((entry) => entry.paired)
+  const pairing = (p: Practice) => {
+    const { words, meanings } = wordMatchingOf(p)
+    return words.map((word) => meanings.find((meaning) => word.pair !== undefined && meaning.pair === word.pair)?.index)
+  }
+  /** The word or meaning tapped first, by its side and its Question's index in the Block, if any. */
+  const selectionOf = (p: Practice) => {
+    const { words, meanings } = wordMatchingOf(p)
+    const word = words.find((tile) => tile.selected)
+    const meaning = meanings.find((tile) => tile.selected)
+    return word ? { side: 'word', index: word.index } : meaning ? { side: 'meaning', index: meaning.index } : undefined
+  }
   /** Taps a word, then a meaning. */
   const pairByTaps = (p: Practice, word: number, meaning: number) => {
     p.tap('word', word)
@@ -654,10 +775,11 @@ describe('a word-matching Block', () => {
       const p = open(memoryData({ questions: words(7) }).data, undefined, seededRandom(seed))
       await settle()
       for (let i = 0; i < 2; i++) {
-        const block = wordMatchingOf(p)
-        const inWordOrder = [...block.questions.keys()]
-        expect([...block.meaningOrder].sort()).toEqual(inWordOrder)
-        expect(block.meaningOrder).not.toEqual(inWordOrder)
+        const { words, meanings } = wordMatchingOf(p)
+        const inWordOrder = words.map((word) => word.index)
+        const meaningOrder = meanings.map((meaning) => meaning.index)
+        expect([...meaningOrder].sort()).toEqual(inWordOrder)
+        expect(meaningOrder).not.toEqual(inWordOrder)
         for (const word of inWordOrder) pairByTaps(p, word, word)
         p.next()
       }
@@ -669,25 +791,25 @@ describe('a word-matching Block', () => {
     const p = open(memoryData({ questions: words(5) }).data)
     await settle()
     p.tap('word', 0)
-    expect(runningOf(p).selection).toEqual({ side: 'word', index: 0 })
+    expect(selectionOf(p)).toEqual({ side: 'word', index: 0 })
     p.tap('meaning', 2)
     p.tap('meaning', 1)
     p.tap('word', 3)
 
     expect(pairing(p)).toEqual([2, undefined, undefined, 1, undefined])
-    expect(runningOf(p).selection).toBeUndefined()
+    expect(selectionOf(p)).toBeUndefined()
   })
 
   it('scores the Block pair by pair once every word is paired', async () => {
     const p = open(memoryData({ questions: words(5) }).data)
     await settle()
     for (const [word, meaning] of [[0, 0], [1, 2], [2, 1], [3, 3]]) pairByTaps(p, word, meaning)
-    expect(wordMatchingOf(p).closed).toBe(false)
+    expect(runningOf(p).closed).toBe(false)
 
     pairByTaps(p, 4, 4)
 
-    expect(wordMatchingOf(p).closed).toBe(true)
-    expect(wordMatchingOf(p).questions.map((entry) => entry.correct)).toEqual([true, false, false, true, true])
+    expect(runningOf(p).closed).toBe(true)
+    expect(wordMatchingOf(p).words.map((word) => word.mark === 'right')).toEqual([true, false, false, true, true])
     p.next()
     expect(resultOf(p)).toMatchObject({ total: 5, correct: 3, incorrect: 2 })
   })
@@ -699,7 +821,7 @@ describe('a word-matching Block', () => {
 
     p.close()
 
-    expect(wordMatchingOf(p).closed).toBe(false)
+    expect(runningOf(p).closed).toBe(false)
     expect(runningOf(p).resultReady).toBe(false)
   })
 
@@ -714,7 +836,7 @@ describe('a word-matching Block', () => {
     p.tap('word', 2)
     p.tap('meaning', 1)
     expect(pairing(p)).toEqual([undefined, undefined, undefined, undefined, undefined])
-    expect(runningOf(p).selection).toBeUndefined()
+    expect(selectionOf(p)).toBeUndefined()
   })
 
   it('selects again on the same side, and lets go of the selection when it is tapped again', async () => {
@@ -722,10 +844,10 @@ describe('a word-matching Block', () => {
     await settle()
     p.tap('word', 0)
     p.tap('word', 1)
-    expect(runningOf(p).selection).toEqual({ side: 'word', index: 1 })
+    expect(selectionOf(p)).toEqual({ side: 'word', index: 1 })
 
     p.tap('word', 1)
-    expect(runningOf(p).selection).toBeUndefined()
+    expect(selectionOf(p)).toBeUndefined()
   })
 
   it('lets go of a selection when time runs out', async () => {
@@ -735,7 +857,8 @@ describe('a word-matching Block', () => {
 
     await vi.advanceTimersByTimeAsync(50_000)
 
-    expect(runningOf(p)).toMatchObject({ remainingSeconds: 0, selection: undefined })
+    expect(runningOf(p).remainingSeconds).toBe(0)
+    expect(selectionOf(p)).toBeUndefined()
   })
 
   it('ignores taps once the Block is scored', async () => {
@@ -745,7 +868,7 @@ describe('a word-matching Block', () => {
     p.tap('word', 4)
 
     expect(pairing(p)).toEqual([0, 1, 2, 3, 4])
-    expect(runningOf(p).selection).toBeUndefined()
+    expect(selectionOf(p)).toBeUndefined()
   })
 
   it('when time runs out mid-Block, scores the pairs made and counts the unpaired words as wrong', async () => {
@@ -757,8 +880,8 @@ describe('a word-matching Block', () => {
 
     await vi.advanceTimersByTimeAsync(70_000)
 
-    expect(wordMatchingOf(p).closed).toBe(true)
-    expect(wordMatchingOf(p).questions.map((entry) => entry.correct)).toEqual([true, false, false, true, false])
+    expect(runningOf(p).closed).toBe(true)
+    expect(wordMatchingOf(p).words.map((word) => word.mark === 'right')).toEqual([true, false, false, true, false])
     p.next()
     expect(resultOf(p)).toMatchObject({ total: 7, correct: 2, incorrect: 5, elapsedSeconds: 70 })
   })
@@ -768,7 +891,7 @@ describe('a word-matching Block', () => {
       const p = open(memoryData({ questions: words(5) }).data)
       await settle()
       meanings.forEach((meaning, word) => pairByTaps(p, word, meaning))
-      const { allCorrect } = wordMatchingOf(p)
+      const { allCorrect } = runningOf(p)
       p.dispose()
       return allCorrect
     }
@@ -803,8 +926,8 @@ describe('a spelling Block', () => {
   /** The running snapshot's spelling Block, as the Participant sees it. */
   const spellingOf = (p: Practice) => {
     const snapshot = p.getSnapshot()
-    if (snapshot.phase !== 'running' || !snapshot.spelling) throw new Error('no spelling Block on screen')
-    return snapshot.spelling
+    if (snapshot.phase !== 'running' || snapshot.view.type !== 'spelling') throw new Error('no spelling Block on screen')
+    return snapshot.view
   }
 
   const letters = (tiles: { letter: string }[]) => tiles.map((tile) => tile.letter)
@@ -907,11 +1030,11 @@ describe('a spelling Block', () => {
 
     p.close()
     spell(p, 'h')
-    expect(p.getSnapshot()).toMatchObject({ block: { closed: false } })
+    expect(p.getSnapshot()).toMatchObject({ closed: false })
 
     spell(p, 'i')
 
-    expect(p.getSnapshot()).toMatchObject({ block: { closed: true, allCorrect: true }, correctInBlock: 1 })
+    expect(p.getSnapshot()).toMatchObject({ closed: true, allCorrect: true, correctInBlock: 1 })
     expect(spellingOf(p)).toMatchObject({
       slots: [{ letter: 'H', correct: true }, { letter: 'i', correct: true }, { given: '!' }],
       correctWord: 'Hi!',
@@ -926,7 +1049,7 @@ describe('a spelling Block', () => {
 
     spell(p, 'iht')
 
-    expect(p.getSnapshot()).toMatchObject({ block: { closed: true, allCorrect: false }, correctInBlock: 0 })
+    expect(p.getSnapshot()).toMatchObject({ closed: true, allCorrect: false, correctInBlock: 0 })
     expect(spellingOf(p).slots).toEqual([
       { letter: 'i', correct: false },
       { letter: 'h', correct: false },
@@ -978,7 +1101,7 @@ describe('a spelling Block', () => {
       p.takeBackLast()
       p.takeBack(0)
 
-      expect(p.getSnapshot()).toMatchObject({ block: { closed: true, allCorrect: true } })
+      expect(p.getSnapshot()).toMatchObject({ closed: true, allCorrect: true })
       expect(used(p)).toEqual(['a', 'h', 'i', 't'])
     })
   })
@@ -990,7 +1113,7 @@ describe('a spelling Block', () => {
 
     await vi.advanceTimersByTimeAsync(20_000)
 
-    expect(p.getSnapshot()).toMatchObject({ timedOut: true, block: { closed: true, allCorrect: false } })
+    expect(p.getSnapshot()).toMatchObject({ timedOut: true, closed: true, allCorrect: false })
     expect(spellingOf(p).slots).toEqual([
       { letter: 'h', correct: true },
       { letter: undefined, correct: false },
@@ -1007,8 +1130,8 @@ describe('a spelling Block', () => {
     for (let i = 0; i < 3; i++) {
       const snapshot = p.getSnapshot()
       if (snapshot.phase !== 'running') throw new Error('not running')
-      types.push(snapshot.block.type)
-      if (snapshot.block.type === 'spelling') spell(p, snapshot.block.questions[0].question.text)
+      types.push(snapshot.view.type)
+      if (snapshot.view.type === 'spelling') spell(p, { üt: 'hit', kalap: 'hat' }[snapshot.view.meaning]!)
       else p.close()
       p.next()
     }
@@ -1169,8 +1292,8 @@ describe('a multiple-choice Block', () => {
   /** The running snapshot's multiple-choice Block, as the Participant sees it. */
   const multipleChoiceOf = (p: Practice) => {
     const snapshot = p.getSnapshot()
-    if (snapshot.phase !== 'running' || !snapshot.multipleChoice) throw new Error('no multiple-choice Block on screen')
-    return snapshot.multipleChoice
+    if (snapshot.phase !== 'running' || snapshot.view.type !== 'multiple-choice') throw new Error('no multiple-choice Block on screen')
+    return snapshot.view
   }
   const texts = (p: Practice) => multipleChoiceOf(p).options.map((option) => option.text)
   /** Toggles the options with these texts. */
@@ -1185,6 +1308,7 @@ describe('a multiple-choice Block', () => {
     await settle()
 
     expect(multipleChoiceOf(p)).toEqual({
+      type: 'multiple-choice',
       text: 'Melyik város?',
       options: [
         { text: 'Mátra', chosen: false, faded: false },
@@ -1211,7 +1335,7 @@ describe('a multiple-choice Block', () => {
 
     const chosen = multipleChoiceOf(p).options.filter((option) => option.chosen).map((option) => option.text)
     expect(chosen.sort()).toEqual(['Budapest', 'Szeged'])
-    expect(p.getSnapshot()).toMatchObject({ block: { closed: false } })
+    expect(p.getSnapshot()).toMatchObject({ closed: false })
   })
 
   it('is scored right on „Kész” only with every right option chosen and nothing else, with one sound', async () => {
@@ -1233,7 +1357,7 @@ describe('a multiple-choice Block', () => {
       p.close()
       await settle()
 
-      expect(p.getSnapshot()).toMatchObject({ block: { closed: true, allCorrect: right }, correctInBlock: right ? 1 : 0 })
+      expect(p.getSnapshot()).toMatchObject({ closed: true, allCorrect: right, correctInBlock: right ? 1 : 0 })
       expect(calls).toEqual(['stop', `sound ${right ? 'correct' : 'wrong'}`])
       expect(saved).toMatchObject([{ total: 1, correct: right ? 1 : 0, scorePercent: right ? 100 : 0 }])
       p.dispose()
@@ -1265,7 +1389,7 @@ describe('a multiple-choice Block', () => {
 
     await vi.advanceTimersByTimeAsync(20_000)
 
-    expect(p.getSnapshot()).toMatchObject({ timedOut: true, correctInBlock: 0, block: { closed: true, allCorrect: false } })
+    expect(p.getSnapshot()).toMatchObject({ timedOut: true, correctInBlock: 0, closed: true, allCorrect: false })
     expect(saved).toMatchObject([{ total: 1, correct: 0, scorePercent: 0 }])
   })
 
@@ -1290,8 +1414,8 @@ describe('a multiple-choice Block', () => {
     for (let i = 0; i < 3; i++) {
       const snapshot = p.getSnapshot()
       if (snapshot.phase !== 'running') throw new Error('not running')
-      shown.push(snapshot.block.type === 'multiple-choice' ? multipleChoiceOf(p).text : snapshot.block.type)
-      expect(snapshot.block.questions).toHaveLength(snapshot.block.type === 'multiple-choice' ? 1 : 3)
+      shown.push(snapshot.view.type === 'multiple-choice' ? multipleChoiceOf(p).text : snapshot.view.type)
+      expect(snapshot.questionCount).toBe(snapshot.view.type === 'multiple-choice' ? 1 : 3)
       p.close()
       p.next()
     }
@@ -1417,8 +1541,8 @@ describe('an ordered Block', () => {
   /** The running snapshot's ordered Block, as the Participant sees it. */
   const orderedOf = (p: Practice) => {
     const snapshot = p.getSnapshot()
-    if (snapshot.phase !== 'running' || !snapshot.ordered) throw new Error('no ordered Block on screen')
-    return snapshot.ordered
+    if (snapshot.phase !== 'running' || snapshot.view.type !== 'ordered') throw new Error('no ordered Block on screen')
+    return snapshot.view
   }
   const texts = (p: Practice) => orderedOf(p).items.map((item) => item.text)
   /** Taps the items with these texts, one after the other. */
@@ -1433,6 +1557,7 @@ describe('an ordered Block', () => {
     await settle()
 
     expect(orderedOf(p)).toEqual({
+      type: 'ordered',
       text: 'Tedd időrendbe!',
       items: [
         { text: 'Holdra szállás', faded: false },
@@ -1472,7 +1597,7 @@ describe('an ordered Block', () => {
       { text: 'Tatárjárás', faded: false },
       { text: 'Mohácsi csata', faded: false },
     ])
-    expect(p.getSnapshot()).toMatchObject({ block: { closed: false } })
+    expect(p.getSnapshot()).toMatchObject({ closed: false })
   })
 
   it('takes back any chosen item to its own place, the ones after it moving up', async () => {
@@ -1509,7 +1634,7 @@ describe('an ordered Block', () => {
       p.close()
       await settle()
 
-      expect(p.getSnapshot()).toMatchObject({ block: { closed: true, allCorrect: right }, correctInBlock: right ? 1 : 0 })
+      expect(p.getSnapshot()).toMatchObject({ closed: true, allCorrect: right, correctInBlock: right ? 1 : 0 })
       expect(calls).toEqual(['stop', `sound ${right ? 'correct' : 'wrong'}`])
       expect(saved).toMatchObject([{ total: 1, correct: right ? 1 : 0, scorePercent: right ? 100 : 0 }])
       p.dispose()
@@ -1555,7 +1680,7 @@ describe('an ordered Block', () => {
 
     await vi.advanceTimersByTimeAsync(20_000)
 
-    expect(p.getSnapshot()).toMatchObject({ timedOut: true, correctInBlock: 0, block: { closed: true, allCorrect: false } })
+    expect(p.getSnapshot()).toMatchObject({ timedOut: true, correctInBlock: 0, closed: true, allCorrect: false })
     expect(saved).toMatchObject([{ total: 1, correct: 0, scorePercent: 0 }])
     expect(orderedOf(p).items).toEqual([
       { text: 'Honfoglalás', position: 1, mark: 'wrong', rightPosition: 1, faded: false },
@@ -1576,8 +1701,8 @@ describe('an ordered Block', () => {
     for (let i = 0; i < 4; i++) {
       const snapshot = p.getSnapshot()
       if (snapshot.phase !== 'running') throw new Error('not running')
-      shown.push(snapshot.block.type === 'ordered' ? orderedOf(p).text : snapshot.block.type)
-      expect(snapshot.block.questions).toHaveLength(snapshot.block.type === 'true-false' ? 3 : 1)
+      shown.push(snapshot.view.type === 'ordered' ? orderedOf(p).text : snapshot.view.type)
+      expect(snapshot.questionCount).toBe(snapshot.view.type === 'true-false' ? 3 : 1)
       p.close()
       p.next()
     }

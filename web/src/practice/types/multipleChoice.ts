@@ -22,6 +22,7 @@ export interface MultipleChoiceOption {
 
 /** A multiple-choice Block as the Participant sees it: the question and its options in the order they are shown. */
 export interface MultipleChoiceView {
+  type: 'multiple-choice'
   text: string
   options: MultipleChoiceOption[]
   /** The Question can be read aloud: whenever it has a `speak_text`. */
@@ -33,12 +34,13 @@ const optionsRight = ({ question, chosen = [] }: OptionEntry) =>
   (question.options ?? []).map((option, i) => chosen.includes(i) === question.answer.includes(option))
 
 /** The multiple-choice Block on screen as the Participant sees it. */
-export function multipleChoiceView(block: MultipleChoiceBlock): MultipleChoiceView {
+function multipleChoiceView(block: MultipleChoiceBlock): MultipleChoiceView {
   const [entry] = block.questions
   const { question, chosen = [] } = entry
   const options = question.options ?? []
   const right = optionsRight(entry)
   return {
+    type: 'multiple-choice',
     text: question.text,
     options: block.optionOrder.map((option): MultipleChoiceOption => {
       const shown = { text: options[option], chosen: chosen.includes(option) }
@@ -50,7 +52,7 @@ export function multipleChoiceView(block: MultipleChoiceBlock): MultipleChoiceVi
   }
 }
 
-export const multipleChoice: QuestionTypeRules<MultipleChoiceBlock> = {
+export const multipleChoice: QuestionTypeRules<MultipleChoiceBlock, MultipleChoiceView> = {
   blockSize,
   form: (questions, random) =>
     formBlock('multiple-choice', questions, shuffledApart([...(questions[0].options ?? []).keys()], random)),
@@ -58,10 +60,12 @@ export const multipleChoice: QuestionTypeRules<MultipleChoiceBlock> = {
   readOnlyOnceScored: false,
   /** `toggle`: chooses an option, given by its place among the options shown, or lets go of it. */
   act: (block, action) => (action.verb === 'toggle' ? toggleChosen(block, block.optionOrder, action.option) : undefined),
+  closesByHand: true,
   closable: () => true,
   /** Right only if submitted with every right option chosen and nothing else. */
   score: (block, submitted) => ({
     ...block,
     questions: block.questions.map((entry) => ({ ...entry, correct: submitted && optionsRight(entry).every(Boolean) })),
   }),
+  view: multipleChoiceView,
 }

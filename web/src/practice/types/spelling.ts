@@ -27,6 +27,7 @@ export type SpellingSlot =
 
 /** A spelling Block as the Participant sees it. */
 export interface SpellingView {
+  type: 'spelling'
   meaning: string
   slots: SpellingSlot[]
   tiles: { letter: string; used: boolean }[]
@@ -53,7 +54,7 @@ const lettersRight = (entry: SpellingEntry, tiles: string[]) =>
   })
 
 /** The spelling Block on screen as the Participant sees it. */
-export function spellingView(block: SpellingBlock): SpellingView {
+function spellingView(block: SpellingBlock): SpellingView {
   const [entry] = block.questions
   const { question, placed = [] } = entry
   const { tiles } = block
@@ -69,6 +70,7 @@ export function spellingView(block: SpellingBlock): SpellingView {
   })
   const used = new Set(placed)
   return {
+    type: 'spelling',
     meaning: question.answer[0],
     slots,
     tiles: tiles.map((letter, i) => ({ letter, used: used.has(i) })),
@@ -102,7 +104,7 @@ function takeBackLetter(block: SpellingBlock, placed: (number | undefined)[], le
   return { block: { ...block, questions: [{ ...entry, placed: placed.with(letter, undefined), placingOrder }] } }
 }
 
-export const spelling: QuestionTypeRules<SpellingBlock> = {
+export const spelling: QuestionTypeRules<SpellingBlock, SpellingView> = {
   blockSize: 1,
   form: (questions, random) => ({
     type: 'spelling',
@@ -140,6 +142,7 @@ export const spelling: QuestionTypeRules<SpellingBlock> = {
     }
     return undefined
   },
+  closesByHand: false,
   /** Only once every letter slot of the word holds a tile; `placed` has one entry per letter once a tile is placed. */
   closable: ({ questions: [{ placed }] }) => placed !== undefined && !placed.includes(undefined),
   /** Right only with every letter right. */
@@ -147,4 +150,5 @@ export const spelling: QuestionTypeRules<SpellingBlock> = {
     ...block,
     questions: block.questions.map((entry) => ({ ...entry, correct: lettersRight(entry, block.tiles).every(Boolean) })),
   }),
+  view: spellingView,
 }

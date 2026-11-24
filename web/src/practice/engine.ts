@@ -4,17 +4,17 @@
 // selection, the order of the Blocks, closing and scoring them, the countdown and moving on.
 
 import { shuffle } from './shuffle.ts'
-import { playableTypes, rulesOf, rulesOfType, type Block } from './types/index.ts'
+import { playableTypes, rulesOf, rulesOfType, type Block, type BlockView } from './types/index.ts'
 import { speechOf, type Action, type PracticeQuestion, type QuestionType, type Speech } from './types/rules.ts'
 
-export type { Block, BlockQuestion } from './types/index.ts'
-export type { Action, PracticeQuestion, QuestionType, Side, Speech, TrueFalseAnswer } from './types/rules.ts'
+export type { Block, BlockQuestion, BlockView } from './types/index.ts'
+export type { Action, Mark, PracticeQuestion, QuestionType, Side, Speech, TrueFalseAnswer } from './types/rules.ts'
 export { speechOf } from './types/rules.ts'
-export type { TrueFalseBlock, TrueFalseEntry } from './types/trueFalse.ts'
-export type { Selection, WordMatchingBlock, WordMatchingEntry } from './types/wordMatching.ts'
-export { spellingView, type SpellingBlock, type SpellingSlot, type SpellingView } from './types/spelling.ts'
-export { multipleChoiceView, type MultipleChoiceBlock, type MultipleChoiceOption, type MultipleChoiceView } from './types/multipleChoice.ts'
-export { orderedView, type OrderedBlock, type OrderedItem, type OrderedView } from './types/ordered.ts'
+export type { TrueFalseBlock, TrueFalseEntry, TrueFalseStatement, TrueFalseView } from './types/trueFalse.ts'
+export type { Selection, WordMatchingBlock, WordMatchingEntry, WordMatchingTile, WordMatchingView } from './types/wordMatching.ts'
+export type { SpellingBlock, SpellingSlot, SpellingView } from './types/spelling.ts'
+export type { MultipleChoiceBlock, MultipleChoiceOption, MultipleChoiceView } from './types/multipleChoice.ts'
+export type { OrderedBlock, OrderedItem, OrderedView } from './types/ordered.ts'
 
 /**
  * The playable types a Practice draws from, given a range's Question count per type: a type is used
@@ -58,6 +58,12 @@ export const isPassed = (result: PracticeResult) => result.correct === result.to
  * then read after its Block sound, whether answered right or wrong.
  */
 export const readOnlyOnceScored = (block: Block) => rulesOf(block).readOnlyOnceScored
+
+/** A Block as the Participant sees it: everything its screen shows of it. */
+export const viewOf = (block: Block): BlockView => rulesOf(block).view(block)
+
+/** The Participant closes the Block with „Kész”; the others close by themselves once the Participant is done. */
+export const closesByHand = (block: Block) => rulesOf(block).closesByHand
 
 export interface PracticeState {
   /** Every Block of the Practice, in the order they are shown. */

@@ -2,7 +2,7 @@
 // once every word is paired.
 
 import { shuffledApart } from '../shuffle.ts'
-import { speechOf, type BlockOf, type Entry, type QuestionTypeRules, type Side } from './rules.ts'
+import { speechOf, type BlockOf, type Entry, type Mark, type QuestionTypeRules, type Side } from './rules.ts'
 
 /** A tapped word or meaning, by its Question's index in the Block. */
 export interface Selection {
@@ -25,9 +25,51 @@ export interface WordMatchingBlock extends BlockOf<'word-matching', WordMatching
   selection?: Selection
 }
 
+/** A word or a meaning of a word-matching Block as the Participant sees it. */
+export interface WordMatchingTile {
+  text: string
+  /** Its Question's index in the Block, by which it is tapped. */
+  index: number
+  /** A paired word and its meaning: the number of the pair, the same on both sides, from 1 in the order of the words. */
+  pair?: number
+  /** Tapped first, waiting for the other half of its pair. */
+  selected: boolean
+  /** Set once the Block is scored: `right` for a right pair, `wrong` for a wrong pair and an unpaired word or meaning. */
+  mark?: Mark
+}
+
+/** A word-matching Block as the Participant sees it: the English words in Block order, their meanings as shuffled. */
+export interface WordMatchingView {
+  type: 'word-matching'
+  words: WordMatchingTile[]
+  meanings: WordMatchingTile[]
+}
+
+/** The word-matching Block on screen as the Participant sees it. */
+function wordMatchingView(block: WordMatchingBlock): WordMatchingView {
+  const { questions, selection } = block
+  /** A tile, given the word it is paired with, if any. */
+  const tile = (side: Side, index: number, text: string, word: number | undefined): WordMatchingTile => ({
+    text,
+    index,
+    ...(word !== undefined && { pair: word + 1 }),
+    selected: selection?.side === side && selection.index === index,
+    ...(block.closed && { mark: word !== undefined && questions[word].correct ? 'right' : 'wrong' }),
+  })
+  const wordOf = (meaning: number) => {
+    const word = questions.findIndex((entry) => entry.paired === meaning)
+    return word < 0 ? undefined : word
+  }
+  return {
+    type: 'word-matching',
+    words: questions.map((entry, i) => tile('word', i, entry.question.text, entry.paired === undefined ? undefined : i)),
+    meanings: block.meaningOrder.map((meaning) => tile('meaning', meaning, questions[meaning].question.answer[0], wordOf(meaning))),
+  }
+}
+
 const normalized = (word: string) => word.trim().toLowerCase()
 
-export const wordMatching: QuestionTypeRules<WordMatchingBlock> = {
+export const wordMatching: QuestionTypeRules<WordMatchingBlock, WordMatchingView> = {
   blockSize: 5,
   minBlockSize: 2,
   /** An English or Hungarian word is shown only once, ignoring case and surrounding spaces. */
@@ -74,6 +116,7 @@ export const wordMatching: QuestionTypeRules<WordMatchingBlock> = {
     )
     return moved({ questions, selection: undefined }, true)
   },
+  closesByHand: false,
   /** Only once every word is paired. */
   closable: (block) => block.questions.every((entry) => entry.paired !== undefined),
   /** Pair by pair; an unpaired word is wrong. */
@@ -82,4 +125,5 @@ export const wordMatching: QuestionTypeRules<WordMatchingBlock> = {
     questions: block.questions.map((entry, i) => ({ ...entry, correct: entry.paired === i })),
     selection: undefined,
   }),
+  view: wordMatchingView,
 }
