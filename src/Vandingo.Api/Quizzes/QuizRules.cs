@@ -89,13 +89,10 @@ internal static class QuizRules
     private static (string Field, string Message)? ChoicesAndAnswers(Question question)
     {
         var options = question.Options ?? [];
-        if (options.Count < 2 || options.Any(string.IsNullOrWhiteSpace))
-            return ("options", "Legalább 2 nem üres válaszlehetőség kell.");
+        if (TooFewOptions(options) is { } optionsError) return optionsError;
         var answer = question.Answer ?? [];
         if (answer.Count == 0) return ("answer", "Legalább egy helyes válasz kell.");
-        if (answer.FirstOrDefault(item => !options.Contains(item)) is { } unknown)
-            return ("answer", $"A(z) „{unknown}” nincs a válaszlehetőségek között.");
-        return null;
+        return UnknownAnswer(answer, options);
     }
 
     /// <summary>
@@ -106,18 +103,27 @@ internal static class QuizRules
     private static (string Field, string Message)? ItemsInOrder(Question question)
     {
         var options = question.Options ?? [];
-        if (options.Count < 2 || options.Any(string.IsNullOrWhiteSpace))
-            return ("options", "Legalább 2 nem üres válaszlehetőség kell.");
+        if (TooFewOptions(options) is { } optionsError) return optionsError;
         if (FirstRepeated(options) is { } repeatedOption)
             return ("options", $"A(z) „{repeatedOption}” kétszer szerepel a válaszlehetőségek között.");
         var answer = question.Answer ?? [];
         if (answer.Count < 2) return ("answer", "Legalább 2 helyes válasz kell, hogy legyen mit sorba rakni.");
         if (FirstRepeated(answer) is { } repeatedAnswer)
             return ("answer", $"A(z) „{repeatedAnswer}” kétszer szerepel a helyes válaszok között.");
-        if (answer.FirstOrDefault(item => !options.Contains(item)) is { } unknown)
-            return ("answer", $"A(z) „{unknown}” nincs a válaszlehetőségek között.");
-        return null;
+        return UnknownAnswer(answer, options);
     }
+
+    /// <summary>An option-based Question needs at least 2 options, none of them empty.</summary>
+    private static (string Field, string Message)? TooFewOptions(IReadOnlyList<string> options) =>
+        options.Count < 2 || options.Any(string.IsNullOrWhiteSpace)
+            ? ("options", "Legalább 2 nem üres válaszlehetőség kell.")
+            : null;
+
+    /// <summary>Every answer must be one of the options.</summary>
+    private static (string Field, string Message)? UnknownAnswer(IReadOnlyList<string> answer, IReadOnlyList<string> options) =>
+        answer.FirstOrDefault(item => !options.Contains(item)) is { } unknown
+            ? ("answer", $"A(z) „{unknown}” nincs a válaszlehetőségek között.")
+            : null;
 
     private static string? FirstRepeated(IEnumerable<string> items)
     {

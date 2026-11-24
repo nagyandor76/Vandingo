@@ -283,7 +283,7 @@ function WordMatching({ block, selection, onTap }: { block: Block; selection?: S
     <Tile
       key={`${side}-${index}`}
       text={text}
-      pairNumber={word === undefined ? undefined : word + 1}
+      number={word === undefined ? undefined : word + 1}
       tone={!block.closed ? undefined : word !== undefined && block.questions[word].correct ? 'success' : 'error'}
       selected={selection?.side === side && selection.index === index}
       onClick={() => onTap(side, index)}
@@ -304,6 +304,25 @@ function WordMatching({ block, selection, onTap }: { block: Block; selection?: S
   )
 }
 
+/** The question of a multiple-choice or ordered Block, with 🔊 to read it again if it has a reading. */
+function QuestionHeader({ text, hearable, onReadAloud }: { text: string; hearable: boolean; onReadAloud: () => void }) {
+  return (
+    <>
+      <Typography variant="h3" component="p" sx={{ fontWeight: 500, mb: 0.5, overflowWrap: 'anywhere' }}>
+        {text}
+      </Typography>
+      {hearable && (
+        <ButtonBase aria-label="Felolvasás" onClick={onReadAloud} sx={{ width: 44, height: 44, fontSize: 22, borderRadius: 1, alignSelf: 'flex-start' }}>
+          🔊
+        </ButtonBase>
+      )}
+    </>
+  )
+}
+
+/** The colour of a scored option or item: green if right, red if wrong, none if unmarked. */
+const toneOf = (mark: 'right' | 'wrong' | undefined): 'success' | 'error' | undefined => (mark === 'right' ? 'success' : mark === 'wrong' ? 'error' : undefined)
+
 /**
  * A multiple-choice Block: the question and its options in a column. A tap chooses an option or lets go of it;
  * a chosen one carries a ✓. „Kész” scores the Block. Once scored, a right answer chosen turns green, a wrong option
@@ -318,19 +337,12 @@ function MultipleChoice({ multipleChoice, onToggle, onReadAloud }: {
 }) {
   return (
     <Stack spacing={1.25}>
-      <Typography variant="h3" component="p" sx={{ fontWeight: 500, mb: 0.5, overflowWrap: 'anywhere' }}>
-        {multipleChoice.text}
-      </Typography>
-      {multipleChoice.hearable && (
-        <ButtonBase aria-label="Felolvasás" onClick={onReadAloud} sx={{ width: 44, height: 44, fontSize: 22, borderRadius: 1, alignSelf: 'flex-start' }}>
-          🔊
-        </ButtonBase>
-      )}
+      <QuestionHeader text={multipleChoice.text} hearable={multipleChoice.hearable} onReadAloud={onReadAloud} />
       {multipleChoice.options.map((option, i) => (
         <Tile
           key={i}
           text={option.text}
-          tone={option.mark === 'right' ? 'success' : option.mark === 'wrong' ? 'error' : undefined}
+          tone={toneOf(option.mark)}
           selected={option.chosen && !option.mark}
           checked={option.chosen}
           faded={option.faded}
@@ -355,23 +367,16 @@ function Ordered({ ordered, onToggle, onReadAloud }: {
 }) {
   return (
     <Stack spacing={1.25}>
-      <Typography variant="h3" component="p" sx={{ fontWeight: 500, mb: 0.5, overflowWrap: 'anywhere' }}>
-        {ordered.text}
-      </Typography>
-      {ordered.hearable && (
-        <ButtonBase aria-label="Felolvasás" onClick={onReadAloud} sx={{ width: 44, height: 44, fontSize: 22, borderRadius: 1, alignSelf: 'flex-start' }}>
-          🔊
-        </ButtonBase>
-      )}
+      <QuestionHeader text={ordered.text} hearable={ordered.hearable} onReadAloud={onReadAloud} />
       {ordered.items.map((item, i) => (
         <Tile
           key={item.text}
           text={item.text}
-          pairNumber={item.position}
-          tone={item.mark === 'right' ? 'success' : item.mark === 'wrong' ? 'error' : undefined}
+          number={item.position}
+          tone={toneOf(item.mark)}
           selected={false}
           faded={item.faded}
-          rightNumber={item.rightPosition}
+          rightPosition={item.rightPosition}
           onClick={() => onToggle(i)}
         />
       ))}
@@ -380,26 +385,28 @@ function Ordered({ ordered, onToggle, onReadAloud }: {
 }
 
 /**
- * One word, meaning or option: a paired one shows its pair's number in a faded green, a scored one green or red.
- * A checked one shows a ✓ where a pair's number goes. A faded one is left out of the scoring and can no longer be tapped.
- * A scored ordered item in the wrong place shows its right number at the end.
+ * One word, meaning, option or item: a numbered one (a paired word or meaning, or a chosen ordered item) shows its
+ * number in a faded green, a scored one green or red. A checked one shows a ✓ where the number goes. A faded one is
+ * left out of the scoring and can no longer be tapped. A scored ordered item in the wrong place shows its right
+ * position at the end.
  */
-function Tile({ text, pairNumber, tone, selected, checked = false, faded = false, rightNumber, onClick }: {
+function Tile({ text, number, tone, selected, checked = false, faded = false, rightPosition, onClick }: {
   text: string
-  pairNumber?: number
+  /** Word-matching: the number of the pair; ordered: the position in the order built. */
+  number?: number
   tone?: 'success' | 'error'
   selected: boolean
   checked?: boolean
   faded?: boolean
-  rightNumber?: number
+  rightPosition?: number
   onClick: () => void
 }) {
   const theme = useTheme()
   const { primary } = theme.palette
-  // A paired item keeps the selection's green, faded; its number tells which pair it is in.
-  const paired = pairNumber !== undefined
-  const badge = paired ? pairNumber : checked ? '✓' : undefined
-  const color = tone ? theme.palette[tone].main : selected ? primary.main : paired ? alpha(primary.main, 0.45) : theme.palette.divider
+  // A numbered item keeps the selection's green, faded; its number tells which pair or position it is in.
+  const numbered = number !== undefined
+  const badge = numbered ? number : checked ? '✓' : undefined
+  const color = tone ? theme.palette[tone].main : selected ? primary.main : numbered ? alpha(primary.main, 0.45) : theme.palette.divider
 
   return (
     <ButtonBase
@@ -414,7 +421,7 @@ function Tile({ text, pairNumber, tone, selected, checked = false, faded = false
         textAlign: 'left',
         borderRadius: 1,
         border: `1.5px solid ${color}`,
-        bgcolor: tone ? theme.palette[tone].soft : selected ? primary.soft : paired ? alpha(primary.soft, 0.5) : 'background.paper',
+        bgcolor: tone ? theme.palette[tone].soft : selected ? primary.soft : numbered ? alpha(primary.soft, 0.5) : 'background.paper',
         boxShadow: selected ? `0 0 0 3px ${primary.soft}` : '0 1px 2px rgba(16,24,40,0.06)',
         transition: 'background-color 120ms, border-color 120ms, box-shadow 120ms, opacity 120ms',
         ...((tone || faded) && { pointerEvents: 'none' }),
@@ -441,12 +448,12 @@ function Tile({ text, pairNumber, tone, selected, checked = false, faded = false
         </Box>
       )}
       <Typography sx={{ minWidth: 0, fontWeight: 600, overflowWrap: 'anywhere' }}>{text}</Typography>
-      {rightNumber !== undefined && (
+      {rightPosition !== undefined && (
         <Typography
-          aria-label={`Helyesen: ${rightNumber}.`}
+          aria-label={`Helyesen: ${rightPosition}.`}
           sx={{ flex: 'none', ml: 'auto', pl: 1, fontWeight: 700, color: tone ? `${tone}.main` : 'text.secondary', whiteSpace: 'nowrap' }}
         >
-          → {rightNumber}.
+          → {rightPosition}.
         </Typography>
       )}
     </ButtonBase>

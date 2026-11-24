@@ -114,8 +114,10 @@ export interface Practice {
   /** Taps a word or a meaning of the current word-matching Block, by its Question's index in the Block. */
   tap(side: Side, index: number): void
   /**
-   * Chooses an option of the current multiple-choice Block, by its place among the options shown, or lets go of it.
-   * A chosen option is read aloud if the Question has a `speak_answer`.
+   * Chooses an option of the current multiple-choice or ordered Block, by its place among the options shown, or lets
+   * go of it. A chosen option is read aloud if the Question has a `speak_answer`. An ordered Block's chosen item takes
+   * the next position; one let go of, from anywhere in the order, goes back to its own place among the rest, and the
+   * chosen ones after it close up.
    */
   toggle(option: number): void
   /** Places a tile of the current spelling Block, by its index, in the first empty slot of the word. */
@@ -128,7 +130,7 @@ export interface Practice {
    * Reads a Question of the current Block aloud again, if it has a `speak_text`; a spelling word only once scored.
    */
   readAloud(questionIndex: number): void
-  /** „Kész”: closes and scores the current true–false or multiple-choice Block. */
+  /** „Kész”: closes and scores the current true–false, multiple-choice or ordered Block. */
   close(): void
   /** Moves on from a scored Block: to the next one, or to the summary once there is a Result. */
   next(): void

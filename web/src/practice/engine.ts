@@ -6,6 +6,9 @@ export type QuestionType = 'true-false' | 'word-matching' | 'spelling' | 'multip
 /** The question types a Practice can present, with the number of Questions in one whole Block. */
 const blockSizes: Partial<Record<QuestionType, number>> = { 'true-false': 3, 'word-matching': 5, spelling: 1, 'multiple-choice': 1, ordered: 1 }
 
+/** The Participant answers by choosing among the options of the Block's single Question, which are read aloud with it. */
+const isOptionBased = (type: QuestionType) => type === 'multiple-choice' || type === 'ordered'
+
 /**
  * The playable types a Practice draws from, given a range's Question count per type: a type is used
  * only if the range holds at least one whole Block of it. Nothing used means the Practice can't start.
@@ -258,11 +261,11 @@ const optionSpeechOf = ({ options = [], speak_answer }: PracticeQuestion, option
  */
 export const readOnlyOnceScored = (block: Block) => block.type === 'spelling'
 
-/** The single Question of a spelling or multiple-choice Block can be read aloud now: a spelling word only once scored. */
+/** The single Question of a spelling, multiple-choice or ordered Block can be read aloud now: a spelling word only once scored. */
 const hearable = (block: Block) =>
   (block.closed || !readOnlyOnceScored(block)) && speechOf(onlyQuestion(block).question) !== undefined
 
-/** The single Question of a spelling or multiple-choice Block. */
+/** The single Question of a spelling, multiple-choice or ordered Block. */
 const onlyQuestion = (block: Block) => block.questions[0]
 
 export interface PracticeState {
@@ -322,7 +325,7 @@ function announce(state: PracticeState): PracticeState {
   if (!block || block.closed) return state
   const topIndex =
     block.type === 'true-false' ? block.questions.findIndex((entry) => entry.given === undefined)
-    : block.type === 'multiple-choice' || block.type === 'ordered' ? 0
+    : isOptionBased(block.type) ? 0
     : -1
   if (topIndex < 0 || block.questions[topIndex].announced) return state
   const questions = block.questions.map((entry, i) => (i === topIndex ? { ...entry, announced: true } : entry))
@@ -562,7 +565,7 @@ function shownOptions(block: Block): number[] {
  */
 export function toggle(state: PracticeState, option: number): PracticeState {
   const block = currentBlock(state)
-  if (block.closed || (block.type !== 'multiple-choice' && block.type !== 'ordered')) return state
+  if (block.closed || !isOptionBased(block.type)) return state
   const index = shownOptions(block)[option]
   if (index === undefined) return state
   const entry = onlyQuestion(block)
