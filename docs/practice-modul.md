@@ -4,7 +4,7 @@ Egy Practice három rétegből áll a `web/src/practice/` és a `web/src/screens
 
 ## Rétegek
 
-- **Engine** (`practice/engine.ts`): a Practice szabályai, tiszta függvények, felület, időzítő és hang nélkül. Kiválasztás, Blockképzés, a betűgombok kiosztása, válaszok, pontozás, időlejárat, és hogy mit kell felolvasni. Minden művelet a teljes új `PracticeState`-et adja vissza.
+- **Engine** (`practice/engine.ts`): a Practice szabályai, tiszta függvények, felület, időzítő és hang nélkül. A közös menetet viszi: kiválasztás, Blockképzés, a Blockok sorrendje, lezárás és pontozás, időlejárat, továbblépés. Ami egy Question type-tól függ, azt a típusmodultól kérdezi (lásd lent). Minden művelet a teljes új `PracticeState`-et adja vissza.
 - **Practice modul** (`practice/practice.ts`): egy futó Practice a betöltéstől a mentésig. Az engine köré épül, és birtokolja a visszaszámlálást, a hangot, az `auto_advance`-ot és a Result egyszeri mentését. Interfésze: `subscribe`, `getSnapshot`, valamint a műveletek (`answer`, `tap`, `toggle`, `place`, `takeBack`, `takeBackLast`, `readAloud`, `close`, `next`, `retrySave`, `dispose`). A `close` a „Kész”: az igaz–hamis, a többválasztásos és a sorrendező Blockot zárja le. A `toggle` egy többválasztásos opciót jelöl ki vagy old fel, illetve egy sorrendező elemet választ ki (a kiválasztottak sorának végére) vagy vesz vissza (az eredeti helyére, a mögötte levők felzárkóznak). Mindkettő a megjelenített sorrend szerinti indexet kapja.
 - **Képernyő** (`screens/Practice.tsx`): csak a pillanatképet rajzolja ki (`useSyncExternalStore`), és továbbítja a koppintásokat. Csak a Practice modult importálja, az engine-t nem (ezt az oxlint ellenőrzi).
 
@@ -21,6 +21,22 @@ Egy Practice három rétegből áll a `web/src/practice/` és a `web/src/screens
 - **Block-hang:** pontozott Blockonként egyszer, előtte `stop`. Betűzős Blocknál (kiértékelés előtt semmi nem olvassa fel) a felolvasás a hang után jön, és az `auto_advance` 2 s-a a legutóbbi felolvasás végétől indul. A többi típusnál a hang elvágja a felolvasást, utána nem jön felolvasás, és a 2 s a pontozástól számít. Result után nincs automatikus továbblépés.
 - **Megjelenítési tények a pillanatképből:** a `running` pillanatkép adja a `progress`, `correctInBlock`, `timedOut`, `resultReady`, a betűzős `spelling` nézet (helyek, gombok, `correctWord`, `hearable`) és a többválasztásos `multipleChoice` nézet (kérdésszöveg, opciók a kevert sorrendben: szöveg, `chosen`, kiértékelés után `mark`: `right`/`wrong` — időlejáratkor minden helyes opció `wrong` —, és `faded`: kiértékelés után a pontozásból kimaradt opció), valamint a sorrendező `ordered` nézet (kérdésszöveg, `items`: előbb a kiválasztottak a kiválasztás sorrendjében, `position` sorszámmal 1-től, utána a többi a kezdő kevert sorrendben; kiértékelés után `mark`: `right` a jó helyen levő helyes elemen, `wrong` a kiválasztott zavarón és a rossz helyen levő vagy kimaradt helyes elemen, ez utóbbiakon `rightPosition` a helyes sorszámmal — időlejáratkor minden helyes elem `wrong` —, és `faded` a ki nem választott zavaró elemen) értékét. A sorrendező kezdő sorrendjében a helyes elemek sosem követik egymást a helyes sorrendben. A színek és feliratok a képernyőben maradnak.
 
+## Kérdéstípus modul
+
+Minden Question type egy fájl a `practice/types/` alatt (`trueFalse`, `wordMatching`, `spelling`, `multipleChoice`, `ordered`), a közös `QuestionTypeRules` interface-szel (`types/rules.ts`). Egy típusmodulban van:
+
+- **Block-méret:** `blockSize` (egy teljes Block kérdésszáma; ebből adódik, hogy a típus játszható-e egy tartományban), és ha kell, `minBlockSize` (a szópárosító legalább 2 párja: az utolsó Block a megelőzőtől vesz el, a magányos párt a kiválasztás lecseréli).
+- **Szóismétlés:** `uniqueKeys` (a szópárosító angol és magyar szava egy Practice-ben csak egyszer).
+- **Block előkészítése:** `form` (keverés, betűgombok, kevert opciók), a véletlenforrásból ugyanabban a sorrendben húzva, mint eddig.
+- **Felolvasás:** `announce` (amit a Block magától felolvas, megjelenéskor vagy egy művelet után), `readOnlyOnceScored` (a betűzés csak a kiértékelés után szól).
+- **Műveletek:** `act` a Participant műveleteire (`answer`, `tap`, `toggle`, `place`, `takeBack`, `takeBackLast`). Egy nem illő műveletre `undefined`-ot ad, és az engine hatástalannak veszi. A `close: true` kimenet kéri, hogy az engine zárja le a Blockot, ha már lezárható (az utolsó pár, az utolsó betű).
+- **Lezárhatóság és pontozás:** `closable`, `score` (minden kérdés `correct` értéke, `submitted` szerint: időlejáratkor a többválasztásos és a sorrendező rossz).
+- **Saját Block és nézet:** a típus Blockja és kérdés-bejegyzése, amely csak a saját mezőit hordozza (a `Block` a `type` szerinti union, `types/index.ts`), valamint a nézete, ahol van (`spellingView`, `multipleChoiceView`, `orderedView`).
+
+A `types/index.ts` sorolja fel a típusokat (`questionTypes`); ebből adódnak a játszható típusok és a Blockképzés sorrendje. Az engine csak ezen keresztül fordul a típushoz (`rulesOf`), típusnév szerint nem ágazik el. A Többválasztásos és a Sorrendező közös része (Blockonként egy kérdés, a kérdés felolvasása megjelenéskor, a kijelölés ki-be kapcsolása, a felolvashatóság) a `types/options.ts`-ben van, csak ez a két modul használja.
+
+**Új típus felvétele:** a `QuestionType`-ba új név, egy új típusmodul a `QuestionTypeRules` megvalósításával, egy sor a `questionTypes` listában, a Blockja a `Block` unionban. A Practice modul igéi nem változnak; ha az új típusnak új művelet kell, az új `Action` és új ige. A képernyő részét a 02-es ticket bővíti.
+
 ## Tesztelés
 
-A tesztelési pont a Practice modul (`practice/practice.test.ts`): memóriabeli adat-port, rögzítő hang-port vezérelt befejezéssel (`endSound`, `endReading`), `vi.useFakeTimers()` és beadott véletlenforrás. Az `engine.test.ts` régebbi unit tesztjei megmaradnak, de új viselkedés a modulon át tesztelődik. A képernyő elrendezése kézi ellenőrzés.
+A tesztelési pont a Practice modul (`practice/practice.test.ts`): memóriabeli adat-port, rögzítő hang-port vezérelt befejezéssel (`endSound`, `endReading`), `vi.useFakeTimers()` és beadott véletlenforrás. Az `engine.test.ts`-ben csak a közös menet régebbi unit tesztjei maradtak (kiválasztás, Blockképzés, `usableTypes`, visszaszámlálás, felolvasás kérésre); a típusok játéka és új viselkedés a modulon át tesztelődik. A képernyő elrendezése kézi ellenőrzés.
