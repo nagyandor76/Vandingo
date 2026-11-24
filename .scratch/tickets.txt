@@ -31,5 +31,7 @@ vandingo-mvp   15  done    15: Szerkesztő – Quiz feltöltése JSON-ből
 vandingo-mvp   16  done    16: Beállítások – Quizek feltöltése ZIP-ben
 vandingo-mvp   17  done    17: Beállítások – új Quizek átvétele a forrásból
 
-Nyitott (1)
+Nyitott (3)
 multiple-choice 06  ready-for-human  06: Felolvasás kapcsoló eszközönként a Beállításokban  ← indítható
+ordered        01  ready-for-agent  01: A Sorrendező mentési szabályai és a szerkesztő tippje  ← indítható
+ordered        02  ready-for-agent  02: A Sorrendező Block játszható  ← indítható

@@ -30,6 +30,10 @@ How a question is answered: true–false, word-matching, spelling, multiple-choi
 A question type in which the participant is shown a Hungarian meaning and builds the English word from letter tiles: one tile per letter of the word plus two random extra letters. Only letters are built; spaces and punctuation are given. Letter case does not matter.
 *Avoid*: Typing, dictation
 
+**Ordered** (*Sorrendező*):
+A question type in which the participant picks the correct options in the correct order from a list that may also hold options that don't belong. It counts as correct only if every correct option is picked, no other option is, and the order is right.
+*Avoid*: Sorting, ranking
+
 **Playable type**:
 A question type that a practice can currently present: true–false, word-matching, spelling and multiple-choice. Questions of other types are kept but skipped.
 
@@ -44,7 +48,7 @@ One sitting in which a participant answers questions drawn, without repetition, 
 *Avoid*: Session, attempt, run
 
 **Block** (*Blokk*):
-The group of same-type questions shown and scored together within a practice: three true–false statements, five word pairs, one spelling word or one multiple-choice Question.
+The group of same-type questions shown and scored together within a practice: three true–false statements, five word pairs, one spelling word, one multiple-choice Question or one ordered Question.
 *Avoid*: Page, round
 
 **Result** (*Eredmény*):
