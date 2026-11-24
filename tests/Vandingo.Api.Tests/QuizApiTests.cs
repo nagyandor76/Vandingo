@@ -18,7 +18,8 @@ public class QuizApiTests
         app.WriteData("Quizzes/history/subject.json", HistorySubject);
         app.WriteData("Quizzes/history/10.json", """
             { "name": "Róma", "subject": "history", "difficulty": 10, "default_time": 10, "questions": [
-              { "type": "multiple-choice", "text": "Melyek római császárok?", "options": ["Néró", "Kheopsz"], "answer": ["Néró"] }
+              { "type": "multiple-choice", "text": "Melyek római császárok?", "options": ["Néró", "Kheopsz"], "answer": ["Néró"] },
+              { "type": "ordered", "text": "Tedd időrendbe!", "options": ["Romulus", "Caesar", "Kheopsz"], "answer": ["Romulus", "Caesar"] }
             ] }
             """);
         app.WriteData("Quizzes/history/3.json", """
@@ -33,7 +34,7 @@ public class QuizApiTests
         var quizzes = await app.CreateClient().GetFromJsonAsync<JsonElement>("/api/subjects/history/quizzes");
 
         Assert.Equal(
-            ["3 Egyiptom spelling=1 true-false=2 word-matching=1", "10 Róma multiple-choice=1"],
+            ["3 Egyiptom spelling=1 true-false=2 word-matching=1", "10 Róma multiple-choice=1 ordered=1"],
             quizzes.EnumerateArray().Select(quiz => string.Join(' ',
                 [
                     quiz.GetProperty("difficulty").GetInt32().ToString(),
@@ -176,8 +177,6 @@ public class QuizApiTests
     [InlineData("""{ "type": "multiple-choice", "text": "Melyik?", "options": ["Athén", " "], "answer": ["Athén"] }""", "options")]
     [InlineData("""{ "type": "multiple-choice", "text": "Melyik?", "options": ["Athén", "Róma"], "answer": [] }""", "answer")]
     [InlineData("""{ "type": "multiple-choice", "text": "Melyik?", "options": ["Athén", "Róma"], "answer": ["Spárta"] }""", "answer")]
-    [InlineData("""{ "type": "ordered", "text": "Sorrend?", "answer": ["Athén", "Róma"] }""", "options")]
-    [InlineData("""{ "type": "ordered", "text": "Sorrend?", "options": ["Athén", "Róma"], "answer": ["Róma", "Spárta"] }""", "answer")]
     public async Task A_Question_breaking_its_types_rules_is_reported_by_row_and_field_and_nothing_is_written(string question, string field)
     {
         using var app = new VandingoApp();
@@ -193,6 +192,67 @@ public class QuizApiTests
         Assert.Equal(field, error.GetProperty("field").GetString());
         Assert.NotEmpty(error.GetProperty("message").GetString()!);
         Assert.False(File.Exists(Path.Combine(app.DataDirectory, "Quizzes", "history", "7.json")));
+    }
+
+    [Theory]
+    [InlineData("""{ "type": "ordered", "text": "Sorrend?", "answer": ["Athén", "Róma"] }""",
+        "options", "Legalább 2 nem üres válaszlehetőség kell.")]
+    [InlineData("""{ "type": "ordered", "text": "Sorrend?", "options": ["Athén", " "], "answer": ["Athén"] }""",
+        "options", "Legalább 2 nem üres válaszlehetőség kell.")]
+    [InlineData("""{ "type": "ordered", "text": "Sorrend?", "options": ["Athén", "Róma", "Athén"], "answer": ["Athén", "Róma"] }""",
+        "options", "A(z) „Athén” kétszer szerepel a válaszlehetőségek között.")]
+    [InlineData("""{ "type": "ordered", "text": "Sorrend?", "options": ["Athén", "Róma"], "answer": [] }""",
+        "answer", "Legalább 2 helyes válasz kell, hogy legyen mit sorba rakni.")]
+    [InlineData("""{ "type": "ordered", "text": "Sorrend?", "options": ["Athén", "Róma"], "answer": ["Róma"] }""",
+        "answer", "Legalább 2 helyes válasz kell, hogy legyen mit sorba rakni.")]
+    [InlineData("""{ "type": "ordered", "text": "Sorrend?", "options": ["Athén", "Róma"], "answer": ["Róma", "Athén", "Róma"] }""",
+        "answer", "A(z) „Róma” kétszer szerepel a helyes válaszok között.")]
+    [InlineData("""{ "type": "ordered", "text": "Sorrend?", "options": ["Athén", "Róma"], "answer": ["Róma", "Spárta"] }""",
+        "answer", "A(z) „Spárta” nincs a válaszlehetőségek között.")]
+    public async Task An_ordered_Question_breaking_its_rules_is_reported_on_its_own_field_in_Hungarian(string question, string field, string message)
+    {
+        using var app = new VandingoApp();
+        app.WriteData("Quizzes/history/subject.json", HistorySubject);
+        var quiz = ValidQuiz();
+        ((List<Dictionary<string, object?>>)quiz["questions"]!)[3] = JsonSerializer.Deserialize<Dictionary<string, object?>>(question)!;
+
+        var response = await app.CreateClient().PutAsJsonAsync("/api/subjects/history/quizzes/7", quiz);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var error = Assert.Single(await Errors(response));
+        Assert.Equal(3, error.GetProperty("row").GetInt32());
+        Assert.Equal(field, error.GetProperty("field").GetString());
+        Assert.Equal(message, error.GetProperty("message").GetString());
+        Assert.False(File.Exists(Path.Combine(app.DataDirectory, "Quizzes", "history", "7.json")));
+    }
+
+    [Theory]
+    [InlineData("""{ "type": "ordered", "text": "Tedd időrendbe!", "options": ["Spárta", "Róma", "Athén"], "answer": ["Spárta", "Athén"] }""")]
+    [InlineData("""{ "type": "multiple-choice", "text": "Melyik görög?", "options": ["Athén", "Róma"], "answer": ["Athén"] }""")]
+    public async Task An_ordered_Question_with_a_distractor_and_a_multiple_choice_with_one_answer_are_saved(string question)
+    {
+        using var app = new VandingoApp();
+        app.WriteData("Quizzes/history/subject.json", HistorySubject);
+        var quiz = ValidQuiz();
+        ((List<Dictionary<string, object?>>)quiz["questions"]!)[3] = JsonSerializer.Deserialize<Dictionary<string, object?>>(question)!;
+
+        var response = await app.CreateClient().PutAsJsonAsync("/api/subjects/history/quizzes/7", quiz);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.True(File.Exists(Path.Combine(app.DataDirectory, "Quizzes", "history", "7.json")));
+    }
+
+    [Fact]
+    public async Task The_initial_history_Quiz_at_Difficulty_3_with_its_ordered_Question_can_be_saved()
+    {
+        using var app = new VandingoApp();
+        app.WriteData("Quizzes/history/subject.json", HistorySubject);
+        var seed = JsonSerializer.Deserialize<JsonElement>(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Quizzes", "history", "3.json")));
+        Assert.Contains(seed.GetProperty("questions").EnumerateArray(), q => q.GetProperty("type").GetString() == "ordered");
+
+        var response = await app.CreateClient().PutAsJsonAsync("/api/subjects/history/quizzes/3", seed);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
 
     [Fact]

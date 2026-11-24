@@ -307,6 +307,19 @@ export default function QuizEditor() {
           p.data?.type === 'true-false'
             ? { component: 'agSelectCellEditor', params: { values: ['true', 'false'] } }
             : { component: 'agTextCellEditor' },
+        // An ordered Question's answers count in the order they are written: a tip under them says so.
+        cellRenderer: (p: ICellRendererParams<EditorRow>) =>
+          p.data?.type === 'ordered' ? (
+            <>
+              {p.valueFormatted ?? p.value}
+              <Typography component="span" variant="caption" color="text.secondary" sx={{ display: 'block', lineHeight: 1.3 }}>
+                helyes sorrendben
+              </Typography>
+            </>
+          ) : (
+            (p.valueFormatted ?? p.value)
+          ),
+        tooltipValueGetter: (p) => (p.data?.type === 'ordered' ? 'A helyes válaszokat helyes sorrendben írd be, ;-vel elválasztva.' : undefined),
       },
       {
         field: 'time',

@@ -26,7 +26,7 @@ internal static class QuizRules
         // CheckQuestion has already made sure the text isn't empty.
         ["spelling"] = question => SpellableWord(question.Text!) ?? OneMeaning(question),
         ["multiple-choice"] = ChoicesAndAnswers,
-        ["ordered"] = ChoicesAndAnswers,
+        ["ordered"] = ItemsInOrder,
     };
 
     /// <summary>Everything wrong with the draft to be saved at this Difficulty; empty if it can be saved.</summary>
@@ -96,5 +96,32 @@ internal static class QuizRules
         if (answer.FirstOrDefault(item => !options.Contains(item)) is { } unknown)
             return ("answer", $"A(z) „{unknown}” nincs a válaszlehetőségek között.");
         return null;
+    }
+
+    /// <summary>
+    /// An ordered Question offers at least 2 distinct items, distractors allowed, and its answer is at least 2
+    /// distinct of them in their right order: a single item has nothing to order, a repeated one makes the
+    /// right place ambiguous.
+    /// </summary>
+    private static (string Field, string Message)? ItemsInOrder(Question question)
+    {
+        var options = question.Options ?? [];
+        if (options.Count < 2 || options.Any(string.IsNullOrWhiteSpace))
+            return ("options", "Legalább 2 nem üres válaszlehetőség kell.");
+        if (FirstRepeated(options) is { } repeatedOption)
+            return ("options", $"A(z) „{repeatedOption}” kétszer szerepel a válaszlehetőségek között.");
+        var answer = question.Answer ?? [];
+        if (answer.Count < 2) return ("answer", "Legalább 2 helyes válasz kell, hogy legyen mit sorba rakni.");
+        if (FirstRepeated(answer) is { } repeatedAnswer)
+            return ("answer", $"A(z) „{repeatedAnswer}” kétszer szerepel a helyes válaszok között.");
+        if (answer.FirstOrDefault(item => !options.Contains(item)) is { } unknown)
+            return ("answer", $"A(z) „{unknown}” nincs a válaszlehetőségek között.");
+        return null;
+    }
+
+    private static string? FirstRepeated(IEnumerable<string> items)
+    {
+        var seen = new HashSet<string>();
+        return items.FirstOrDefault(item => !seen.Add(item));
     }
 }
