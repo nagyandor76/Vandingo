@@ -1,19 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import {
-  answer,
   closeBlock,
-  currentBlock,
-  isPassed,
   next,
   readAloud,
   startPractice,
-  tap,
   tick,
   usableTypes,
   type PracticeInput,
   type PracticeQuestion,
-  type PracticeState,
-  type TrueFalseAnswer,
 } from './engine'
 
 const trueFalse = (text: string, time = 10, answer = 'true'): PracticeQuestion => ({
@@ -77,12 +71,7 @@ const fruits: [string, string][] = [
 
 const words = (count: number) => fruits.slice(0, count).map(([english, hungarian]) => wordPair(english, hungarian))
 
-/** Taps a word, then a meaning. */
-const pairByTaps = (state: PracticeState, word: number, meaning: number) => tap(tap(state, 'word', word), 'meaning', meaning)
-
-const pairing = (state: PracticeState) => currentBlock(state).questions.map((entry) => entry.paired)
-
-const shownTexts = (state: PracticeState) => state.blocks.flatMap((block) => block.questions.map((entry) => entry.question.text))
+const shownTexts = (state: ReturnType<typeof startPractice>) => state.blocks.flatMap((block) => block.questions.map((entry) => entry.question.text))
 
 describe('Practice engine', () => {
   it('runs one shared countdown: the sum of the selected Questions’ time', () => {
@@ -119,61 +108,6 @@ describe('Practice engine', () => {
     expect(state.blocks.map((block) => block.questions.length)).toEqual([3, 3, 2])
   })
 
-  it('scores a closed Block: a matching answer is correct, a wrong or missing one is not', () => {
-    let state = start([trueFalse('A', 10, 'true'), trueFalse('B', 10, 'false'), trueFalse('C', 10, 'true')])
-    const textAt = (i: number) => currentBlock(state).questions[i].question.text
-    const answerFor = (text: string, right: boolean): TrueFalseAnswer =>
-      ((text === 'B') === right ? 'false' : 'true')
-
-    state = answer(state, 0, answerFor(textAt(0), true))
-    state = answer(state, 1, answerFor(textAt(1), false))
-    state = closeBlock(state)
-
-    expect(currentBlock(state).closed).toBe(true)
-    expect(currentBlock(state).questions.map((entry) => entry.correct)).toEqual([true, false, false])
-  })
-
-  it('keeps a closed answer unchanged', () => {
-    let state = start(statements(3))
-    state = answer(state, 0, 'false')
-    state = closeBlock(state)
-    state = answer(state, 0, 'true')
-    state = answer(state, 1, 'true')
-
-    expect(currentBlock(state).questions.map((entry) => [entry.given, entry.correct])).toEqual([
-      ['false', false],
-      [undefined, false],
-      [undefined, false],
-    ])
-  })
-
-  it('finishes after the last Block, with the time elapsed until it was scored', () => {
-    const { clock, advance } = manualClock()
-    let state = start(statements(4), { clock })
-
-    for (const i of [0, 1, 2]) state = answer(state, i, 'true')
-    advance(7)
-    state = closeBlock(state)
-    expect(state.result).toBeUndefined()
-    state = next(state)
-
-    state = answer(state, 0, 'false')
-    advance(5)
-    state = closeBlock(state)
-    advance(30)
-    state = next(state)
-
-    expect(state.finished).toBe(true)
-    expect(state.result).toEqual({
-      total: 4,
-      correct: 3,
-      incorrect: 1,
-      scorePercent: 75,
-      timeLimitSeconds: 40,
-      elapsedSeconds: 12,
-    })
-  })
-
   it('counts the shared countdown down as time passes', () => {
     const { clock, advance } = manualClock()
     let state = start(statements(3), { clock })
@@ -183,47 +117,6 @@ describe('Practice engine', () => {
 
     expect(state.remainingSeconds).toBe(26)
     expect(state.result).toBeUndefined()
-  })
-
-  it('when time runs out, scores the current Block and counts every Question not yet shown as wrong', () => {
-    const { clock, advance } = manualClock()
-    let state = start(statements(9), { clock })
-    for (const i of [0, 1, 2]) state = answer(state, i, 'true')
-    state = closeBlock(state)
-    state = next(state)
-    state = answer(state, 1, 'true')
-
-    advance(95)
-    state = tick(state)
-
-    expect(state.remainingSeconds).toBe(0)
-    expect(currentBlock(state).closed).toBe(true)
-    expect(currentBlock(state).questions.map((entry) => entry.correct)).toEqual([false, true, false])
-    expect(state.result).toEqual({
-      total: 9,
-      correct: 4,
-      incorrect: 5,
-      scorePercent: 44,
-      timeLimitSeconds: 90,
-      elapsedSeconds: 90,
-    })
-    expect(next(state).finished).toBe(true)
-  })
-
-  it('is Passed only with every Question correct: 100%', () => {
-    let state = start(statements(3))
-    for (const i of [0, 1, 2]) state = answer(state, i, 'true')
-    state = closeBlock(state)
-
-    expect(state.result?.scorePercent).toBe(100)
-    expect(isPassed(state.result!)).toBe(true)
-
-    state = start(statements(3))
-    for (const i of [0, 1]) state = answer(state, i, 'true')
-    state = closeBlock(state)
-
-    expect(state.result?.scorePercent).toBe(66)
-    expect(isPassed(state.result!)).toBe(false)
   })
 
   it('moves on only from a closed Block', () => {
@@ -242,18 +135,6 @@ describe('word-matching in a Practice', () => {
       ['word-matching', 5],
       ['word-matching', 5],
     ])
-  })
-
-  it('shows the meanings in a column of their own, never in the order of the words', () => {
-    for (const seed of seeds) {
-      // 7 pairs: Blocks of 5 and 2.
-      for (const block of start(words(7), { random: seededRandom(seed) }).blocks) {
-        const order = block.meaningOrder!
-        const inWordOrder = [...block.questions.keys()]
-        expect([...order].sort()).toEqual(inWordOrder)
-        expect(order).not.toEqual(inWordOrder)
-      }
-    }
   })
 
   it('never forms a word-matching Block of a single pair: the last Block takes one from the Block before it', () => {
@@ -292,94 +173,6 @@ describe('word-matching in a Practice', () => {
     expect(blockTypes([...statements(6), ...words(5)], 0.5)).toEqual(['true-false', 'word-matching', 'true-false'])
   })
 
-  it('pairs a word and a meaning in two taps, starting on either side', () => {
-    let state = start(words(5))
-    state = tap(state, 'word', 0)
-    expect(state.selection).toEqual({ side: 'word', index: 0 })
-    state = tap(state, 'meaning', 2)
-    state = tap(state, 'meaning', 1)
-    state = tap(state, 'word', 3)
-
-    expect(pairing(state)).toEqual([2, undefined, undefined, 1, undefined])
-    expect(state.selection).toBeUndefined()
-  })
-
-  it('scores the Block pair by pair once every word is paired', () => {
-    let state = start(words(5))
-    for (const [word, meaning] of [[0, 0], [1, 2], [2, 1], [3, 3]]) state = pairByTaps(state, word, meaning)
-    expect(currentBlock(state).closed).toBe(false)
-
-    state = pairByTaps(state, 4, 4)
-
-    expect(currentBlock(state).closed).toBe(true)
-    expect(currentBlock(state).questions.map((entry) => entry.correct)).toEqual([true, false, false, true, true])
-    expect(state.result).toMatchObject({ total: 5, correct: 3, incorrect: 2 })
-  })
-
-  it('cannot close a word-matching Block before every word is paired', () => {
-    let state = pairByTaps(start(words(5)), 0, 0)
-
-    state = closeBlock(state)
-
-    expect(currentBlock(state).closed).toBe(false)
-    expect(state.result).toBeUndefined()
-  })
-
-  it('takes a pair apart when either of its halves is tapped, even with the other side selected', () => {
-    let state = pairByTaps(start(words(5)), 0, 1)
-    state = tap(state, 'word', 0)
-    expect(pairing(state)).toEqual([undefined, undefined, undefined, undefined, undefined])
-
-    state = pairByTaps(state, 0, 1)
-    state = tap(state, 'word', 2)
-    state = tap(state, 'meaning', 1)
-    expect(pairing(state)).toEqual([undefined, undefined, undefined, undefined, undefined])
-    expect(state.selection).toBeUndefined()
-  })
-
-  it('selects again on the same side, and lets go of the selection when it is tapped again', () => {
-    let state = tap(start(words(5)), 'word', 0)
-    state = tap(state, 'word', 1)
-    expect(state.selection).toEqual({ side: 'word', index: 1 })
-
-    state = tap(state, 'word', 1)
-    expect(state.selection).toBeUndefined()
-  })
-
-  it('lets go of a selection when time runs out', () => {
-    const { clock, advance } = manualClock()
-    let state = tap(start(words(5), { clock }), 'word', 0)
-
-    advance(50)
-    state = tick(state)
-
-    expect(state.selection).toBeUndefined()
-  })
-
-  it('ignores taps once the Block is scored', () => {
-    let state = start(words(5))
-    for (const i of [0, 1, 2, 3, 4]) state = pairByTaps(state, i, i)
-    state = tap(state, 'word', 4)
-
-    expect(pairing(state)).toEqual([0, 1, 2, 3, 4])
-    expect(state.selection).toBeUndefined()
-  })
-
-  it('when time runs out mid-Block, scores the pairs made and counts the unpaired words as wrong', () => {
-    const { clock, advance } = manualClock()
-    let state = start(words(7), { clock })
-    state = pairByTaps(state, 0, 0)
-    state = pairByTaps(state, 1, 2)
-    state = pairByTaps(state, 3, 3)
-
-    advance(70)
-    state = tick(state)
-
-    expect(currentBlock(state).closed).toBe(true)
-    expect(currentBlock(state).questions.map((entry) => entry.correct)).toEqual([true, false, false, true, false])
-    expect(state.result).toMatchObject({ total: 7, correct: 2, incorrect: 5, elapsedSeconds: 70 })
-  })
-
   it('swaps a lonely word-matching Question for another playable Question of the range', () => {
     for (const seed of seeds) {
       const state = start([...statements(5), ...words(5)], {
@@ -412,73 +205,10 @@ describe('reading aloud and Block scoring signals', () => {
   const inOrder = () => 0.999999
   const spoken = (text: string): PracticeQuestion => ({ ...trueFalse(text), speak_text: 'hu-HU' })
 
-  it('reads aloud the topmost unanswered statement, each one at most once', () => {
-    let state = start([spoken('A'), spoken('B'), spoken('C')], { random: inOrder })
-    expect(state.speech).toMatchObject({ text: 'A', lang: 'hu-HU' })
-    const first = state.speech
-
-    state = answer(state, 1, 'true')
-    expect(state.speech).toBe(first)
-
-    state = answer(state, 0, 'true')
-    expect(state.speech).toMatchObject({ text: 'C', lang: 'hu-HU' })
-    const third = state.speech
-
-    state = answer(state, 0, 'false')
-    state = answer(state, 2, 'true')
-    expect(state.speech).toBe(third)
-  })
-
-  it('stays silent when the topmost unanswered statement has no speak_text, never reading the one below', () => {
-    let state = start([spoken('A'), trueFalse('B'), spoken('C')], { random: inOrder })
-
-    state = answer(state, 0, 'true')
-    expect(state.speech).toBeUndefined()
-
-    state = answer(state, 2, 'true')
-    expect(state.speech).toBeUndefined()
-  })
-
-  it('reads aloud the first statement of the next Block once the Participant moves on', () => {
-    let state = start([spoken('A'), spoken('B'), spoken('C'), spoken('D')], { random: inOrder })
-
-    state = next(closeBlock(state))
-    expect(state.speech).toMatchObject({ text: 'D' })
-  })
-
   it('reads nothing aloud in a word-matching Block', () => {
     const state = start(words(5).map((question) => ({ ...question, speak_text: 'en-GB' })))
 
     expect(state.speech).toBeUndefined()
-  })
-
-  it('reads an English word aloud each time it is tapped, but never its Hungarian meaning', () => {
-    let state = start(
-      words(5).map((question) => ({ ...question, speak_text: 'en-GB' })),
-      { random: inOrder },
-    )
-
-    state = tap(state, 'word', 0)
-    const first = state.speech
-    expect(first).toEqual({ text: 'apple', lang: 'en-GB' })
-
-    state = tap(state, 'word', 0)
-    expect(state.speech).toEqual(first)
-    expect(state.speech).not.toBe(first)
-
-    const before = state.speech
-    state = tap(state, 'meaning', 3)
-    expect(state.speech).toBe(before)
-  })
-
-  it('reads nothing when a word is tapped in a scored Block', () => {
-    let state = start(words(5).map((question) => ({ ...question, speak_text: 'en-GB' })))
-    for (const i of [0, 1, 2, 3, 4]) state = pairByTaps(state, i, i)
-    const before = state.speech
-
-    state = tap(state, 'word', 0)
-
-    expect(state.speech).toBe(before)
   })
 
   it('reads a statement aloud again on request, even once its Block is scored', () => {
@@ -493,26 +223,5 @@ describe('reading aloud and Block scoring signals', () => {
 
     state = readAloud(state, 2)
     expect(state.speech).toEqual({ text: 'B', lang: 'hu-HU' })
-  })
-
-  it('tells whether every answer of a scored Block was correct', () => {
-    let state = start(statements(6), { random: inOrder })
-    expect(currentBlock(state).allCorrect).toBeUndefined()
-
-    for (const i of [0, 1, 2]) state = answer(state, i, 'true')
-    state = closeBlock(state)
-    expect(currentBlock(state).allCorrect).toBe(true)
-
-    state = next(state)
-    state = answer(state, 0, 'false')
-    state = closeBlock(state)
-    expect(currentBlock(state).allCorrect).toBe(false)
-  })
-
-  it('tells whether every pair of a scored word-matching Block was correct', () => {
-    const pairAll = (meanings: number[]) => meanings.reduce((state, meaning, word) => pairByTaps(state, word, meaning), start(words(5)))
-
-    expect(currentBlock(pairAll([0, 1, 2, 3, 4])).allCorrect).toBe(true)
-    expect(currentBlock(pairAll([1, 0, 2, 3, 4])).allCorrect).toBe(false)
   })
 })

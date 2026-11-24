@@ -453,6 +453,344 @@ describe('what the snapshot tells', () => {
   })
 })
 
+/** The running snapshot, or a failure if the Practice is not running. */
+const runningOf = (p: Practice) => {
+  const snapshot = p.getSnapshot()
+  if (snapshot.phase !== 'running') throw new Error('not running')
+  return snapshot
+}
+
+/** The finished snapshot's Result, or a failure if the Practice has not reached its summary. */
+const resultOf = (p: Practice) => {
+  const snapshot = p.getSnapshot()
+  if (snapshot.phase !== 'finished') throw new Error('not finished')
+  return snapshot.result
+}
+
+describe('a true–false Block', () => {
+  /** The current true–false Block, or a failure if another type is on screen. */
+  const trueFalseOf = (p: Practice) => {
+    const { block } = runningOf(p)
+    if (block.type !== 'true-false') throw new Error('no true–false Block on screen')
+    return block
+  }
+
+  it('scores a closed Block: a matching answer is correct, a wrong or missing one is not', async () => {
+    const p = open(memoryData({ questions: [statement('A', 'true'), statement('B', 'false'), statement('C', 'true')] }).data)
+    await settle()
+
+    p.answer(0, 'true')
+    p.answer(1, 'true')
+    p.close()
+
+    expect(trueFalseOf(p).closed).toBe(true)
+    expect(trueFalseOf(p).questions.map((entry) => entry.correct)).toEqual([true, false, false])
+  })
+
+  it('keeps a closed answer unchanged', async () => {
+    const p = open(memoryData().data)
+    await settle()
+    p.answer(0, 'false')
+    p.close()
+    p.answer(0, 'true')
+    p.answer(1, 'true')
+
+    expect(trueFalseOf(p).questions.map((entry) => [entry.given, entry.correct])).toEqual([
+      ['false', false],
+      [undefined, false],
+      [undefined, false],
+    ])
+  })
+
+  it('finishes after the last Block, with the time elapsed until it was scored', async () => {
+    const p = open(memoryData({ questions: statements(4) }).data)
+    await settle()
+
+    for (const i of [0, 1, 2]) p.answer(i, 'true')
+    await vi.advanceTimersByTimeAsync(7000)
+    p.close()
+    expect(runningOf(p).resultReady).toBe(false)
+    p.next()
+
+    p.answer(0, 'false')
+    await vi.advanceTimersByTimeAsync(5000)
+    p.close()
+    await vi.advanceTimersByTimeAsync(30_000)
+    p.next()
+
+    expect(resultOf(p)).toEqual({ total: 4, correct: 3, incorrect: 1, scorePercent: 75, timeLimitSeconds: 40, elapsedSeconds: 12 })
+  })
+
+  it('when time runs out, scores the current Block and counts every Question not yet shown as wrong', async () => {
+    const p = open(memoryData({ questions: statements(9) }).data)
+    await settle()
+    for (const i of [0, 1, 2]) p.answer(i, 'true')
+    p.close()
+    p.next()
+    p.answer(1, 'true')
+
+    await vi.advanceTimersByTimeAsync(95_000)
+
+    expect(runningOf(p).remainingSeconds).toBe(0)
+    expect(trueFalseOf(p).closed).toBe(true)
+    expect(trueFalseOf(p).questions.map((entry) => entry.correct)).toEqual([false, true, false])
+    p.next()
+    expect(resultOf(p)).toEqual({ total: 9, correct: 4, incorrect: 5, scorePercent: 44, timeLimitSeconds: 90, elapsedSeconds: 90 })
+  })
+
+  it('is Passed only with every Question correct: 100%', async () => {
+    const all = open(memoryData().data)
+    await settle()
+    for (const i of [0, 1, 2]) all.answer(i, 'true')
+    all.close()
+    all.next()
+    expect(all.getSnapshot()).toMatchObject({ phase: 'finished', passed: true, result: { scorePercent: 100 } })
+    all.dispose()
+
+    const some = open(memoryData().data)
+    await settle()
+    for (const i of [0, 1]) some.answer(i, 'true')
+    some.close()
+    some.next()
+    expect(some.getSnapshot()).toMatchObject({ phase: 'finished', passed: false, result: { scorePercent: 66 } })
+  })
+
+  it('tells whether every answer of a scored Block was correct', async () => {
+    const p = open(memoryData({ questions: statements(6) }).data)
+    await settle()
+    expect(trueFalseOf(p).allCorrect).toBeUndefined()
+
+    for (const i of [0, 1, 2]) p.answer(i, 'true')
+    p.close()
+    expect(trueFalseOf(p).allCorrect).toBe(true)
+
+    p.next()
+    p.answer(0, 'false')
+    p.close()
+    expect(trueFalseOf(p).allCorrect).toBe(false)
+  })
+
+  describe('reading aloud', () => {
+    const spoken = (text: string) => statement(text, 'true', 'hu-HU')
+
+    it('reads aloud the topmost unanswered statement, each one at most once', async () => {
+      const { audio, calls } = recordingAudio()
+      const p = open(memoryData({ questions: [spoken('A'), spoken('B'), spoken('C')] }).data, audio)
+      await settle()
+      expect(calls).toEqual(['speak A'])
+
+      p.answer(1, 'true')
+      expect(calls).toEqual(['speak A'])
+      p.answer(0, 'true')
+      expect(calls).toEqual(['speak A', 'speak C'])
+
+      p.answer(0, 'false')
+      p.answer(2, 'true')
+      expect(calls).toEqual(['speak A', 'speak C'])
+    })
+
+    it('stays silent when the topmost unanswered statement has no speak_text, never reading the one below', async () => {
+      const { audio, calls } = recordingAudio()
+      const p = open(memoryData({ questions: [spoken('A'), statement('B'), spoken('C')] }).data, audio)
+      await settle()
+
+      p.answer(0, 'true')
+      p.answer(2, 'true')
+
+      expect(calls).toEqual(['speak A'])
+    })
+
+    it('reads aloud the first statement of the next Block once the Participant moves on', async () => {
+      const { audio, calls } = recordingAudio()
+      const p = open(memoryData({ questions: [spoken('A'), spoken('B'), spoken('C'), spoken('D')] }).data, audio)
+      await settle()
+      p.close()
+      calls.length = 0
+
+      p.next()
+
+      expect(calls).toEqual(['speak D'])
+    })
+  })
+})
+
+describe('a word-matching Block', () => {
+  const wordPair = (english: string, hungarian: string): PracticeQuestion => ({
+    type: 'word-matching',
+    text: english,
+    answer: [hungarian],
+    time: 10,
+  })
+  const fruits = [['apple', 'alma'], ['pear', 'körte'], ['plum', 'szilva'], ['grape', 'szőlő'], ['melon', 'dinnye'], ['cherry', 'cseresznye'], ['peach', 'barack']]
+  const words = (count: number) => fruits.slice(0, count).map(([english, hungarian]) => wordPair(english, hungarian))
+
+  /** The current word-matching Block, or a failure if another type is on screen. */
+  const wordMatchingOf = (p: Practice) => {
+    const { block } = runningOf(p)
+    if (block.type !== 'word-matching') throw new Error('no word-matching Block on screen')
+    return block
+  }
+  /** For each word of the Block, the Block index of the meaning paired with it. */
+  const pairing = (p: Practice) => wordMatchingOf(p).questions.map((entry) => entry.paired)
+  /** Taps a word, then a meaning. */
+  const pairByTaps = (p: Practice, word: number, meaning: number) => {
+    p.tap('word', word)
+    p.tap('meaning', meaning)
+  }
+
+  /** A repeatable random source (mulberry32), for checking a rule over many different draws. */
+  function seededRandom(seed: number) {
+    return () => {
+      seed = (seed + 0x6d2b79f5) | 0
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+    }
+  }
+
+  it('shows the meanings in a column of their own, never in the order of the words', async () => {
+    for (let seed = 1; seed <= 50; seed++) {
+      // 7 pairs: Blocks of 5 and 2.
+      const p = open(memoryData({ questions: words(7) }).data, undefined, seededRandom(seed))
+      await settle()
+      for (let i = 0; i < 2; i++) {
+        const block = wordMatchingOf(p)
+        const inWordOrder = [...block.questions.keys()]
+        expect([...block.meaningOrder!].sort()).toEqual(inWordOrder)
+        expect(block.meaningOrder).not.toEqual(inWordOrder)
+        for (const word of inWordOrder) pairByTaps(p, word, word)
+        p.next()
+      }
+      p.dispose()
+    }
+  })
+
+  it('pairs a word and a meaning in two taps, starting on either side', async () => {
+    const p = open(memoryData({ questions: words(5) }).data)
+    await settle()
+    p.tap('word', 0)
+    expect(runningOf(p).selection).toEqual({ side: 'word', index: 0 })
+    p.tap('meaning', 2)
+    p.tap('meaning', 1)
+    p.tap('word', 3)
+
+    expect(pairing(p)).toEqual([2, undefined, undefined, 1, undefined])
+    expect(runningOf(p).selection).toBeUndefined()
+  })
+
+  it('scores the Block pair by pair once every word is paired', async () => {
+    const p = open(memoryData({ questions: words(5) }).data)
+    await settle()
+    for (const [word, meaning] of [[0, 0], [1, 2], [2, 1], [3, 3]]) pairByTaps(p, word, meaning)
+    expect(wordMatchingOf(p).closed).toBe(false)
+
+    pairByTaps(p, 4, 4)
+
+    expect(wordMatchingOf(p).closed).toBe(true)
+    expect(wordMatchingOf(p).questions.map((entry) => entry.correct)).toEqual([true, false, false, true, true])
+    p.next()
+    expect(resultOf(p)).toMatchObject({ total: 5, correct: 3, incorrect: 2 })
+  })
+
+  it('cannot close a word-matching Block before every word is paired', async () => {
+    const p = open(memoryData({ questions: words(5) }).data)
+    await settle()
+    pairByTaps(p, 0, 0)
+
+    p.close()
+
+    expect(wordMatchingOf(p).closed).toBe(false)
+    expect(runningOf(p).resultReady).toBe(false)
+  })
+
+  it('takes a pair apart when either of its halves is tapped, even with the other side selected', async () => {
+    const p = open(memoryData({ questions: words(5) }).data)
+    await settle()
+    pairByTaps(p, 0, 1)
+    p.tap('word', 0)
+    expect(pairing(p)).toEqual([undefined, undefined, undefined, undefined, undefined])
+
+    pairByTaps(p, 0, 1)
+    p.tap('word', 2)
+    p.tap('meaning', 1)
+    expect(pairing(p)).toEqual([undefined, undefined, undefined, undefined, undefined])
+    expect(runningOf(p).selection).toBeUndefined()
+  })
+
+  it('selects again on the same side, and lets go of the selection when it is tapped again', async () => {
+    const p = open(memoryData({ questions: words(5) }).data)
+    await settle()
+    p.tap('word', 0)
+    p.tap('word', 1)
+    expect(runningOf(p).selection).toEqual({ side: 'word', index: 1 })
+
+    p.tap('word', 1)
+    expect(runningOf(p).selection).toBeUndefined()
+  })
+
+  it('lets go of a selection when time runs out', async () => {
+    const p = open(memoryData({ questions: words(5) }).data)
+    await settle()
+    p.tap('word', 0)
+
+    await vi.advanceTimersByTimeAsync(50_000)
+
+    expect(runningOf(p)).toMatchObject({ remainingSeconds: 0, selection: undefined })
+  })
+
+  it('ignores taps once the Block is scored', async () => {
+    const p = open(memoryData({ questions: words(5) }).data)
+    await settle()
+    for (const i of [0, 1, 2, 3, 4]) pairByTaps(p, i, i)
+    p.tap('word', 4)
+
+    expect(pairing(p)).toEqual([0, 1, 2, 3, 4])
+    expect(runningOf(p).selection).toBeUndefined()
+  })
+
+  it('when time runs out mid-Block, scores the pairs made and counts the unpaired words as wrong', async () => {
+    const p = open(memoryData({ questions: words(7) }).data)
+    await settle()
+    pairByTaps(p, 0, 0)
+    pairByTaps(p, 1, 2)
+    pairByTaps(p, 3, 3)
+
+    await vi.advanceTimersByTimeAsync(70_000)
+
+    expect(wordMatchingOf(p).closed).toBe(true)
+    expect(wordMatchingOf(p).questions.map((entry) => entry.correct)).toEqual([true, false, false, true, false])
+    p.next()
+    expect(resultOf(p)).toMatchObject({ total: 7, correct: 2, incorrect: 5, elapsedSeconds: 70 })
+  })
+
+  it('tells whether every pair of a scored word-matching Block was correct', async () => {
+    const pairAll = async (meanings: number[]) => {
+      const p = open(memoryData({ questions: words(5) }).data)
+      await settle()
+      meanings.forEach((meaning, word) => pairByTaps(p, word, meaning))
+      const { allCorrect } = wordMatchingOf(p)
+      p.dispose()
+      return allCorrect
+    }
+
+    expect(await pairAll([0, 1, 2, 3, 4])).toBe(true)
+    expect(await pairAll([1, 0, 2, 3, 4])).toBe(false)
+  })
+
+  it('reads an English word aloud each time it is tapped, but never its Hungarian meaning', async () => {
+    const { audio, calls } = recordingAudio()
+    const p = open(memoryData({ questions: words(5).map((question) => ({ ...question, speak_text: 'en-GB' })) }).data, audio)
+    await settle()
+
+    p.tap('word', 0)
+    expect(calls).toEqual(['speak apple'])
+    p.tap('word', 0)
+    expect(calls).toEqual(['speak apple', 'speak apple'])
+    p.tap('meaning', 3)
+    expect(calls).toEqual(['speak apple', 'speak apple'])
+  })
+})
+
 describe('a spelling Block', () => {
   const spelling = (text: string, meaning: string, speak_text?: string): PracticeQuestion => ({
     type: 'spelling',
