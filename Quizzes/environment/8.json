@@ -136,9 +136,9 @@
     },
 
     { "type": "spelling", "text": "Mecsek", "speak_text": "hu-HU", "answer": ["a Dunántúli-dombvidék hegysége"] },
-    { "type": "spelling", "text": "Zengő", "speak_text": "hu-HU", "answer": ["a Mecsek legmagasabb pontja"] },
-    { "type": "spelling", "text": "Dráva", "speak_text": "hu-HU", "answer": ["a Dunántúli-dombvidék fontos folyója"] },
-    { "type": "spelling", "text": "Pécs", "speak_text": "hu-HU", "answer": ["a Mecsek lábánál fekvő nagyváros"] },
-    { "type": "spelling", "text": "Siófok", "speak_text": "hu-HU", "answer": ["a Balaton déli partvidékének központi helye"] }
+    { "type": "spelling", "text": "Zengo", "speak_text": "hu-HU", "answer": ["a Mecsek legmagasabb pontja"] },
+    { "type": "spelling", "text": "Drava", "speak_text": "hu-HU", "answer": ["a Dunántúli-dombvidék fontos folyója"] },
+    { "type": "spelling", "text": "Pecs", "speak_text": "hu-HU", "answer": ["a Mecsek lábánál fekvő nagyváros"] },
+    { "type": "spelling", "text": "Siofok", "speak_text": "hu-HU", "answer": ["a Balaton déli partvidékének központi helye"] }
   ]
 }
