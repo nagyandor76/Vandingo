@@ -61,24 +61,36 @@ internal static class QuizRules
         return typeRule(question);
     }
 
+    /// <summary>The characters a spelling word is built from, besides a–z: the digits and the accented Hungarian letters.</summary>
+    private const string SpelledBesidesAsciiLetters = "0123456789áéíóöőúüű";
+
     /// <summary>
-    /// A spelling word is built from one tile per letter a–z plus the extra tiles; every other character is
-    /// given, but a letter outside a–z would have no tile. Composed first, so an accent typed as a separate
-    /// combining mark counts as the accented letter it makes.
+    /// A spelling word is built from one tile per letter of the Hungarian alphabet (which holds a–z) and per digit,
+    /// plus the extra tiles; every other character is given, but any other letter would have no tile. Composed first,
+    /// so an accent typed as a separate combining mark counts as the accented letter it makes.
     /// </summary>
     private static (string Field, string Message)? SpellableWord(string text)
     {
         var composed = text.Normalize(NormalizationForm.FormC);
         foreach (var rune in composed.EnumerateRunes())
         {
-            var foreign = Rune.IsLetter(rune) && !(rune.IsAscii && char.IsAsciiLetter((char)rune.Value))
+            var foreign = Rune.IsLetter(rune) && !IsSpelled(rune)
                 || Rune.GetUnicodeCategory(rune) == UnicodeCategory.NonSpacingMark;
-            if (foreign) return ("text", $"Csak az angol ábécé betűi lehetnek benne, a(z) „{rune}” nem.");
+            if (foreign) return ("text", $"Csak a magyar ábécé betűi és számjegyek lehetnek benne, a(z) „{rune}” nem.");
         }
-        var letters = composed.Count(char.IsAsciiLetter);
-        if (letters == 0) return ("text", "Legalább egy betű kell.");
-        if (letters > MaxSpellingLetters) return ("text", $"Legfeljebb {MaxSpellingLetters} betű lehet, most {letters} van.");
+        var spelled = composed.EnumerateRunes().Count(IsSpelled);
+        if (spelled == 0) return ("text", "Legalább egy betű vagy számjegy kell.");
+        if (spelled > MaxSpellingLetters)
+            return ("text", $"Legfeljebb {MaxSpellingLetters} betű és számjegy lehet, most {spelled} van.");
         return null;
+    }
+
+    /// <summary>A character that gets a tile: a–z, an accented Hungarian letter or a digit, in either case.</summary>
+    private static bool IsSpelled(Rune rune)
+    {
+        var lower = Rune.ToLowerInvariant(rune);
+        return lower.IsAscii && char.IsAsciiLetterLower((char)lower.Value)
+            || lower.IsBmp && SpelledBesidesAsciiLetters.Contains((char)lower.Value);
     }
 
     private static (string Field, string Message)? OneMeaning(Question question) =>

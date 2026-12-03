@@ -3,8 +3,8 @@ import { Box, Button, ButtonBase, Stack, Typography } from '@mui/material'
 import type { SpellingView } from '../../practice/practice.ts'
 
 /** The title above a spelling Block, and what to do in it, as it is scored by itself once every letter is placed. */
-export const spellingTitle = 'Rakd ki angolul!'
-export const spellingHint = 'Koppints a betűkre sorban.'
+export const spellingTitle = 'Rakd ki!'
+export const spellingHint = 'Koppints a gombokra sorban.'
 
 /** The footer button beside the hint of a spelling Block: takes the last placed letter back. */
 export function TakeBackLast({ onTakeBackLast }: { onTakeBackLast: () => void }) {

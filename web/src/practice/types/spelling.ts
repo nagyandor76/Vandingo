@@ -1,4 +1,4 @@
-// Spelling: one word per Block, spelled from letter tiles, scored by itself once every letter is placed and read aloud
+// Spelling: one word per Block, spelled from letter and digit tiles, scored by itself once every letter is placed and read aloud
 // only then, as hearing it earlier would give its answer away.
 
 import { speechOf, type BlockOf, type Entry, type QuestionTypeRules } from './rules.ts'
@@ -11,7 +11,7 @@ export interface SpellingEntry extends Entry {
 }
 
 export interface SpellingBlock extends BlockOf<'spelling', SpellingEntry> {
-  /** The lower-case letters on the tiles, in the order they are shown: the word's letters and two extras. */
+  /** The lower-case letters and digits on the tiles, in the order they are shown: the word's own and two extras. */
   tiles: string[]
 }
 
@@ -40,11 +40,23 @@ export interface SpellingView {
 /** How many random letters are dealt among the tiles besides the word's own. */
 const extraTiles = 2
 
-/** Only the letters a–z of a spelling word are spelled, in either case; every other character is given. */
-const isSpelled = (character: string) => /^[a-z]$/i.test(character)
+/** Everything that has a tile, in the order the tiles stand: the digits, then the Hungarian alphabet (a–z among it). */
+const tileOrder = [...'0123456789aábcdeéfghiíjklmnoóöőpqrstuúüűvwxyz']
+const digits = tileOrder.slice(0, 10)
+const accentedLetters = [...'áéíóöőúüű']
+const asciiLetters = tileOrder.filter((tile) => !digits.includes(tile) && !accentedLetters.includes(tile))
 
-/** The letters to spell, in lower case. */
-const spelledLetters = (text: string) => [...text].filter(isSpelled).map((letter) => letter.toLowerCase())
+/** The characters of a spelling word, an accent typed as a separate combining mark joined to its letter. */
+const charactersOf = (text: string) => [...text.normalize('NFC')]
+
+/**
+ * Only the digits and the letters of the Hungarian alphabet in a spelling word are spelled, in either case; every
+ * other character is given.
+ */
+const isSpelled = (character: string) => tileOrder.includes(character.toLowerCase())
+
+/** The letters and digits to spell, in lower case. */
+const spelledLetters = (text: string) => charactersOf(text).filter(isSpelled).map((letter) => letter.toLowerCase())
 
 /** For each letter of a spelling word in turn, whether the tile placed there shows it; an empty slot is wrong. */
 const lettersRight = (entry: SpellingEntry, tiles: string[]) =>
@@ -60,7 +72,7 @@ function spellingView(block: SpellingBlock): SpellingView {
   const { tiles } = block
   const rightLetters = lettersRight(entry, tiles)
   let letterIndex = 0
-  const slots = [...question.text].map((character): SpellingSlot => {
+  const slots = charactersOf(question.text).map((character): SpellingSlot => {
     if (!isSpelled(character)) return { given: character }
     const slot = letterIndex++
     const tile = placed[slot]
@@ -74,27 +86,42 @@ function spellingView(block: SpellingBlock): SpellingView {
     meaning: question.answer[0],
     slots,
     tiles: tiles.map((letter, i) => ({ letter, used: used.has(i) })),
-    ...(block.closed && { correctWord: question.text }),
+    ...(block.closed && { correctWord: charactersOf(question.text).join('') }),
     hearable: block.closed && speechOf(question) !== undefined,
   }
 }
 
 /**
- * The tiles of a spelling word: one per letter and the extra random letters, in alphabetical order, so the same
- * letters stand side by side. The first extra letter falls among the word's own (after its alphabetically first
- * letter, before its last), so the tiles never show the word in one piece; the others may be any letter. A word with
- * no letter between its first and last (`a`, `ab`) gets any extra letters.
+ * The extra tiles are drawn from the kinds of character the word has, so they don't give away what kind it lacks: a–z
+ * for a word with letters, and the accented Hungarian letters too if it has any; the digits for a word with digits.
+ */
+function extraTilePool(letters: string[]): string[] {
+  const has = (kind: string[]) => letters.some((letter) => kind.includes(letter))
+  return [
+    ...(has(digits) ? digits : []),
+    ...(has(asciiLetters) || has(accentedLetters) ? asciiLetters : []),
+    ...(has(accentedLetters) ? accentedLetters : []),
+  ]
+}
+
+/** Tiles in the order they stand. */
+const byTileOrder = (a: string, b: string) => tileOrder.indexOf(a) - tileOrder.indexOf(b)
+
+/**
+ * The tiles of a spelling word: one per letter or digit and the extra random ones, digits first, then letters in the
+ * order of the Hungarian alphabet, so the same letters stand side by side. The first extra tile falls among the word's
+ * own (after its first tile in that order, before its last), so the tiles never show the word in one piece; the others
+ * may be any. A word with none of its kind between its first and last tile (`a`, `ab`) gets any extra tiles.
  */
 function dealTiles(text: string, random: () => number): string[] {
   const letters = spelledLetters(text)
-  const codes = letters.map((letter) => letter.charCodeAt(0))
-  const [first, last] = [Math.min(...codes), Math.max(...codes)]
-  const letterFrom = (from: number, to: number) => String.fromCharCode(from + Math.floor(random() * (to - from + 1)))
-  const anyLetter = () => letterFrom('a'.charCodeAt(0), 'z'.charCodeAt(0))
-  const extras = Array.from({ length: extraTiles }, (_, i) =>
-    i === 0 && last - first > 1 ? letterFrom(first + 1, last - 1) : anyLetter(),
-  )
-  return [...letters, ...extras].sort()
+  const ranks = letters.map((letter) => tileOrder.indexOf(letter))
+  const [first, last] = [Math.min(...ranks), Math.max(...ranks)]
+  const pool = extraTilePool(letters)
+  const between = pool.filter((tile) => tileOrder.indexOf(tile) > first && tileOrder.indexOf(tile) < last)
+  const pick = (from: string[]) => from[Math.floor(random() * from.length)]
+  const extras = Array.from({ length: extraTiles }, (_, i) => pick(i === 0 && between.length > 0 ? between : pool))
+  return [...letters, ...extras].sort(byTileOrder)
 }
 
 /** Takes back the tile on one letter of the spelling word, given by the letter's place in the word. */
@@ -135,7 +162,7 @@ export const spelling: QuestionTypeRules<SpellingBlock, SpellingView> = {
       return last === undefined || !entry.placed ? undefined : takeBackLetter(block, entry.placed, last)
     }
     if (action.verb === 'takeBack') {
-      const characters = [...entry.question.text]
+      const characters = charactersOf(entry.question.text)
       if (!isSpelled(characters[action.place] ?? '')) return undefined
       const letter = characters.slice(0, action.place).filter(isSpelled).length
       return entry.placed?.[letter] === undefined ? undefined : takeBackLetter(block, entry.placed, letter)

@@ -16,7 +16,7 @@ Forrás: [spec](../spec.md), „Felolvasás kapcsoló” (2026-11-23), 29–31. 
 - [x] Kis modul a kapcsoló tárolására (olvasás és írás, alapérték bekapcsolva, elérhetetlen tárolásnál bekapcsolva), tesztekkel
 - [x] Kapcsoló a Beállítások képernyőn, a tantárgy-beállításoktól külön, „ezen az eszközön” megjelöléssel; azonnal érvényes, nincs Mentés gomb
 - [x] `audio.ts`: kikapcsolva a `speak` nem szól, és azonnal teljesül; a `playBlockSound` változatlan
-- [ ] Kézi ellenőrzés telefonon: kikapcsolva nincs felolvasás, a jelzőhang szól, és az auto-advance működik
+- [x] Kézi ellenőrzés telefonon: kikapcsolva nincs felolvasás, a jelzőhang szól, és az auto-advance működik
 - [x] A `docs/practice-modul.md` „Hang” része említi, hogy a böngészős adapter tiszteletben tartja a kapcsolót
 
 ## Comments

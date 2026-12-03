@@ -27,7 +27,7 @@ How a question is answered: true–false, word-matching, spelling, multiple-choi
 *Avoid*: Quiz type (as a property of a quiz)
 
 **Spelling** (*Betűzés*):
-A question type in which the participant is shown a Hungarian meaning and builds the English word from letter tiles: one tile per letter of the word plus two random extra letters. Only letters are built; spaces and punctuation are given. Letter case does not matter.
+A question type in which the participant is shown a meaning or hint and builds the word (English or Hungarian, digits allowed) from tiles: one tile per letter of the Hungarian alphabet (which holds a–z) or digit in the word, plus two random extra tiles. Only letters and digits are built; spaces and punctuation are given. Letter case does not matter.
 *Avoid*: Typing, dictation
 
 **Ordered** (*Sorrendező*):

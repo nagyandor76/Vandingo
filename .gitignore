@@ -13,3 +13,7 @@ src/Vandingo.Api/wwwroot/
 
 # Claude Code agent worktrees
 .claude/worktrees/
+
+# Local notes, not for the repo
+/Trash/
+/docs/grafana_cloud.md

@@ -987,6 +987,48 @@ describe('a spelling Block', () => {
     expect(spellingOf(p).tiles).toHaveLength(4)
   })
 
+  describe('a Hungarian word or one with digits', () => {
+    it('gives every Hungarian letter and digit a tile, in the order of the Hungarian alphabet after the digits', async () => {
+      // Extra tiles `p` (among the word's own, after `ő` and before `z`) and `a`.
+      const p = open(memoryData({ questions: [spelling('Ősz', 'évszak')] }).data, undefined, () => 0)
+      await settle()
+
+      expect(letters(spellingOf(p).tiles)).toEqual(['a', 'ő', 'p', 's', 'z'])
+    })
+
+    it('spells digits, with digit extras among them', async () => {
+      // Extra tiles `2` (after `1`, before `9`) and `0`.
+      const p = open(memoryData({ questions: [spelling('1956', 'forradalom')] }).data, undefined, () => 0)
+      await settle()
+
+      expect(letters(spellingOf(p).tiles)).toEqual(['0', '1', '2', '5', '6', '9'])
+    })
+
+    it('deals extra tiles only of the kinds the word has: no accented letter or digit for an English word', async () => {
+      for (const draw of [0, 0.5, 0.999999]) {
+        const p = open(memoryData({ questions: [spelling('pyramid', 'piramis')] }).data, undefined, () => draw)
+        await settle()
+
+        expect(letters(spellingOf(p).tiles).every((letter) => /^[a-z]$/.test(letter))).toBe(true)
+        p.dispose()
+      }
+    })
+
+    it('scores a Hungarian word with digits, its accents typed as separate marks joined to their letters', async () => {
+      const p = open(memoryData({ questions: [spelling('Győr 1', 'város')] }).data)
+      await settle()
+      expect(spellingOf(p).slots).toHaveLength(6)
+
+      spell(p, 'győr1')
+
+      expect(p.getSnapshot()).toMatchObject({ closed: true, allCorrect: true })
+      expect(spellingOf(p)).toMatchObject({
+        slots: [{ letter: 'G' }, { letter: 'y' }, { letter: 'ő' }, { letter: 'r' }, { given: ' ' }, { letter: '1' }],
+        correctWord: 'Győr 1',
+      })
+    })
+  })
+
   it('keeps the correct word out of the snapshot until the word is scored', async () => {
     const p = open(memoryData({ questions: [spelling('hit', 'üt')] }).data)
     await settle()

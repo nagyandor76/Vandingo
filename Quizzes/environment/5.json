@@ -1,0 +1,114 @@
+{
+  "name": "Kisalföld",
+  "subject": "environment",
+  "difficulty": 5,
+  "default_time": 20,
+  "questions": [
+    { "type": "word-matching", "text": "Szigetköz", "answer": ["Magyarország legnagyobb szigete"] },
+    { "type": "word-matching", "text": "Győr", "answer": ["a folyók városa"] },
+    { "type": "word-matching", "text": "Moson-Magyaróvár", "answer": ["gyógyhatású termálvizéről híres"] },
+    { "type": "word-matching", "text": "Komárom", "answer": ["a Duna hídja köti össze Komárnóval"] },
+    { "type": "word-matching", "text": "Fertőd", "answer": ["itt áll az Esterházy-kastély"] },
+    { "type": "word-matching", "text": "Fertő", "answer": ["sekély vizű tó, nagy részét nádas borítja"] },
+    { "type": "word-matching", "text": "Fertő-Hanság Nemzeti Park", "answer": ["a Fertő és környéke természeti értékeit védi"] },
+
+    {
+      "type": "multiple-choice",
+      "text": "Az ország melyik részén található a Kisalföld?",
+      "options": ["északnyugaton", "délkeleten", "keleten", "délen"],
+      "answer": ["északnyugaton"]
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Melyik országokba nyúlik át a Kisalföld egy része?",
+      "options": ["Szlovákia", "Ausztria", "Románia", "Szerbia"],
+      "answer": ["Szlovákia", "Ausztria"]
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Melyek a Kisalföld fontos folyói?",
+      "options": ["Duna", "Rába", "Rábca", "Marcal", "Tisza", "Maros"],
+      "answer": ["Duna", "Rába", "Rábca", "Marcal"],
+      "time": 30
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Melyik folyók találkoznak Győrnél?",
+      "options": ["Mosoni-Duna", "Rába", "Rábca", "Marcal", "Tisza"],
+      "answer": ["Mosoni-Duna", "Rába", "Rábca"],
+      "time": 25
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Mi alakította ki a Kisalföld felszínét?",
+      "options": ["a Duna és mellékfolyói", "a vulkánok", "a gleccserek", "a tenger hullámai"],
+      "answer": ["a Duna és mellékfolyói"]
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Milyen a Kisalföld felszíne és talaja?",
+      "options": ["sík", "termékeny talajú", "magas hegyekkel tagolt", "sivatagos"],
+      "answer": ["sík", "termékeny talajú"]
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Melyik két ország közös tava a Fertő?",
+      "options": ["Magyarország és Ausztria", "Magyarország és Szlovákia", "Ausztria és Szlovákia", "Magyarország és Románia"],
+      "answer": ["Magyarország és Ausztria"]
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Melyik vízimadarak élnek a Fertőnél?",
+      "options": ["nagy kócsag", "kanalasgém", "nyári lúd", "bölömbika", "flamingó", "pingvin"],
+      "answer": ["nagy kócsag", "kanalasgém", "nyári lúd", "bölömbika"],
+      "time": 30
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Melyik a Kisalföld nemzeti parkja?",
+      "options": ["Fertő-Hanság Nemzeti Park", "Őrségi Nemzeti Park", "Hortobágyi Nemzeti Park", "Kiskunsági Nemzeti Park"],
+      "answer": ["Fertő-Hanság Nemzeti Park"]
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Melyik városok tartoznak a Kisalföldhöz?",
+      "options": ["Győr", "Moson-Magyaróvár", "Komárom", "Fertőd", "Debrecen", "Szeged"],
+      "answer": ["Győr", "Moson-Magyaróvár", "Komárom", "Fertőd"],
+      "time": 30
+    },
+
+    { "type": "true-false", "text": "A Kisalföld nagyobb tájegység, mint az Alföld.", "answer": ["false"] },
+    { "type": "true-false", "text": "A Kisalföld felszíne sík, talaja termékeny.", "answer": ["true"] },
+    { "type": "true-false", "text": "A Szigetköz a Tisza hordalékából épült fel.", "answer": ["false"] },
+    { "type": "true-false", "text": "A Fertő mély vizű tó.", "answer": ["false"] },
+    { "type": "true-false", "text": "A Fertő nagy részét nádas borítja.", "answer": ["true"] },
+    { "type": "true-false", "text": "A fertődi Esterházy-kastélyban komolyzenei koncerteket rendeznek.", "answer": ["true"] },
+    { "type": "true-false", "text": "Komáromot a Rába hídja köti össze Komárnóval.", "answer": ["false"] },
+    { "type": "true-false", "text": "Moson-Magyaróvár gyógyhatású termálvizéről híres.", "answer": ["true"] },
+
+    {
+      "type": "ordered",
+      "text": "Rakd sorba, hogyan épült fel a Szigetköz!",
+      "options": ["A Duna hordalékot szállít.", "A hordalék lerakódik a folyóban.", "A hordalékból felépül a sziget.", "A szél homokot hord a folyóba."],
+      "answer": ["A Duna hordalékot szállít.", "A hordalék lerakódik a folyóban.", "A hordalékból felépül a sziget."],
+      "time": 30
+    },
+    {
+      "type": "ordered",
+      "text": "Rakd terület szerint csökkenő sorrendbe!",
+      "options": ["Alföld", "Kisalföld", "Szigetköz"],
+      "answer": ["Alföld", "Kisalföld", "Szigetköz"]
+    },
+    {
+      "type": "ordered",
+      "text": "Rakd sorba a Duna menti városokat nyugatról keletre!",
+      "options": ["Moson-Magyaróvár", "Győr", "Komárom"],
+      "answer": ["Moson-Magyaróvár", "Győr", "Komárom"],
+      "time": 25
+    },
+
+    { "type": "spelling", "text": "Duna", "speak_text": "hu-HU", "answer": ["a Kisalföld legnagyobb folyója"] },
+    { "type": "spelling", "text": "Marcal", "speak_text": "hu-HU", "answer": ["a Kisalföld egyik folyója, nem a Rába és nem a Rábca"] },
+    { "type": "spelling", "text": "Ausztria", "speak_text": "hu-HU", "answer": ["ezzel az országgal közös tavunk a Fertő"] }
+  ]
+}

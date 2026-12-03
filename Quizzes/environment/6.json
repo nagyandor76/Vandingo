@@ -1,0 +1,121 @@
+{
+  "name": "Alpokalja",
+  "subject": "environment",
+  "difficulty": 6,
+  "default_time": 20,
+  "questions": [
+    { "type": "word-matching", "text": "Sopron", "answer": ["nevezetessége a tűztorony"] },
+    { "type": "word-matching", "text": "Kőszeg", "answer": ["nevezetessége a Jézus Szíve-templom"] },
+    { "type": "word-matching", "text": "Szombathely", "answer": ["csodálatos a főtere"] },
+    { "type": "word-matching", "text": "Írott-kő", "answer": ["a Dunántúl legmagasabb pontja"] },
+    { "type": "word-matching", "text": "Őrségi Nemzeti Park", "answer": ["az Alpokalja nemzeti parkja"] },
+    { "type": "word-matching", "text": "Hétvezér-forrás", "answer": ["hét kifolyó nyílású forrás"] },
+    { "type": "word-matching", "text": "Alpokalja", "answer": ["az Alpok lábánál fekvő táj"] },
+
+    {
+      "type": "multiple-choice",
+      "text": "Hol helyezkedik el az Alpokalja?",
+      "options": ["az ország nyugati határvidékén", "az ország keleti határvidékén", "a Duna-Tisza közén", "az ország közepén"],
+      "answer": ["az ország nyugati határvidékén"]
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Milyen az Alpokalja éghajlata?",
+      "options": ["hűvös", "szeles", "csapadékos", "forró", "száraz"],
+      "answer": ["hűvös", "szeles", "csapadékos"],
+      "time": 25
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Melyik hegységek tartoznak az Alpokaljához?",
+      "options": ["Soproni-hegység", "Kőszegi-hegység", "Mátra", "Bükk"],
+      "answer": ["Soproni-hegység", "Kőszegi-hegység"]
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Melyik hegységben található az Írott-kő?",
+      "options": ["Kőszegi-hegység", "Soproni-hegység", "Mátra", "Zempléni-hegység"],
+      "answer": ["Kőszegi-hegység"]
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Milyen magas az Írott-kő?",
+      "options": ["882 méter", "1014 méter", "482 méter", "2000 méter"],
+      "answer": ["882 méter"]
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Melyik folyó és mellékfolyói tartoznak az Alpokalja folyói közé?",
+      "options": ["Rába", "Tisza", "Maros", "Körös"],
+      "answer": ["Rába"]
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Milyen erdők jellemzik az Alpokalját?",
+      "options": ["lombos erdők", "fenyvesek", "esőerdők", "pálmaligetek"],
+      "answer": ["lombos erdők", "fenyvesek"]
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Melyik állatok élnek az Őrségi Nemzeti Parkban?",
+      "options": ["ritka lepkék", "szitakötők", "vidrák", "flamingók", "tevék"],
+      "answer": ["ritka lepkék", "szitakötők", "vidrák"],
+      "time": 25
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Mit őriz még az Őrségi Nemzeti Park a természeten kívül?",
+      "options": ["a népi építészet emlékeit", "egy királyi koronázótemplomot", "Magyarország legnagyobb mesterséges tavát", "egy nemzetközi repülőteret"],
+      "answer": ["a népi építészet emlékeit"]
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Kikről kapta a nevét a Hétvezér-forrás hét kifolyója?",
+      "options": ["Álmos", "Előd", "Ond", "Kond", "Tas", "Huba", "Töhötöm", "Attila", "Koppány"],
+      "answer": ["Álmos", "Előd", "Ond", "Kond", "Tas", "Huba", "Töhötöm"],
+      "time": 40
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Mi történik a legenda szerint azzal, aki a Hétvezér-forrás mind a hét kifolyójából iszik?",
+      "options": ["teljesül a kívánsága", "száz évig él", "vezér lesz belőle", "soha többé nem lesz szomjas"],
+      "answer": ["teljesül a kívánsága"]
+    },
+
+    { "type": "true-false", "text": "Az Alpokalja neve azt jelenti, hogy az Alpok lábánál fekszik.", "answer": ["true"] },
+    { "type": "true-false", "text": "Az Alpokalja hazánk egyik legcsapadékosabb tája.", "answer": ["true"] },
+    { "type": "true-false", "text": "Az Alpokalján a nyár forró és száraz.", "answer": ["false"] },
+    { "type": "true-false", "text": "Az Alpokalja felszíne egyhangú síkság.", "answer": ["false"] },
+    { "type": "true-false", "text": "Az Írott-kő a Soproni-hegységben található.", "answer": ["false"] },
+    { "type": "true-false", "text": "Sopron, Kőszeg és Szombathely ma is őrzi a régi magyar városok hangulatát.", "answer": ["true"] },
+    { "type": "true-false", "text": "A Hétvezér-forrás a Kőszegi-hegységben található kedvelt kirándulóhely.", "answer": ["true"] },
+    { "type": "true-false", "text": "A Hétvezér-forrásnak nyolc kifolyó nyílása van.", "answer": ["false"] },
+
+    {
+      "type": "ordered",
+      "text": "Rakd sorba a városokat északról délre!",
+      "options": ["Sopron", "Kőszeg", "Szombathely"],
+      "answer": ["Sopron", "Kőszeg", "Szombathely"],
+      "time": 25
+    },
+    {
+      "type": "ordered",
+      "text": "Rakd sorba magasság szerint, a legalacsonyabbtól a legmagasabbig!",
+      "options": ["az Alföld síksága", "a Soproni-hegység", "az Írott-kő"],
+      "answer": ["az Alföld síksága", "a Soproni-hegység", "az Írott-kő"],
+      "time": 25
+    },
+    {
+      "type": "ordered",
+      "text": "Rakd sorba, mit kell tenni a legenda szerint, hogy teljesüljön a kívánságod!",
+      "options": ["Elmész a Kőszegi-hegységbe.", "Megkeresed a Hétvezér-forrást.", "Iszol mind a hét kifolyó vizéből.", "Teljesül a kívánságod.", "Megmászod a tűztornyot."],
+      "answer": ["Elmész a Kőszegi-hegységbe.", "Megkeresed a Hétvezér-forrást.", "Iszol mind a hét kifolyó vizéből.", "Teljesül a kívánságod."],
+      "time": 35
+    },
+
+    { "type": "spelling", "text": "Sopron", "speak_text": "hu-HU", "answer": ["Alpokaljai város, nevezetessége a tűztorony"] },
+    { "type": "spelling", "text": "Szombathely", "speak_text": "hu-HU", "answer": ["Alpokaljai város, csodálatos a főtere"] },
+    { "type": "spelling", "text": "Alpokalja", "speak_text": "hu-HU", "answer": ["az Alpok lábánál fekvő tájunk"] },
+    { "type": "spelling", "text": "Huba", "speak_text": "hu-HU", "answer": ["a hét vezér egyike"] }
+  ]
+}

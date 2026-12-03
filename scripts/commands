@@ -1,3 +1,13 @@
 npm start
 
 dotnet run scripts/tickets.cs
+
+
+
+Git commands:
+
+git checkout production
+git merge --ff-only main
+git push origin production
+git checkout main
+

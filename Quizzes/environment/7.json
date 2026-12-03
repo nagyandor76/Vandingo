@@ -1,0 +1,120 @@
+{
+  "name": "Alföld",
+  "subject": "environment",
+  "difficulty": 7,
+  "default_time": 20,
+  "questions": [
+    { "type": "word-matching", "text": "Mezőföld", "answer": ["legnagyobb városa Székesfehérvár"] },
+    { "type": "word-matching", "text": "Székesfehérvár", "answer": ["egykori fővárosunk, koronázóvárosunk"] },
+    { "type": "word-matching", "text": "Szeged", "answer": ["a Dóm előtti téren rendezik a szabadtéri játékokat"] },
+    { "type": "word-matching", "text": "Debrecen", "answer": ["augusztus 20-án virágkarnevált rendeznek"] },
+    { "type": "word-matching", "text": "Tisza-tó", "answer": ["Magyarország legnagyobb mesterséges tava"] },
+    { "type": "word-matching", "text": "Poroszló", "answer": ["itt van a Tisza-tavi Ökocentrum"] },
+    { "type": "word-matching", "text": "tiszavirágzás", "answer": ["a kérész nevű rovar násztánca"] },
+
+    {
+      "type": "multiple-choice",
+      "text": "Melyik a legnagyobb területű és a legmelegebb éghajlatú nagytájunk?",
+      "options": ["Alföld", "Kisalföld", "Alpokalja", "Dunántúli-dombság"],
+      "answer": ["Alföld"]
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Mi alakította az Alföld felszínét?",
+      "options": ["a folyók", "a szél", "a vulkánok", "a gleccserek"],
+      "answer": ["a folyók", "a szél"]
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Mi borította régen az Alföldet, ahol ma szántóföldek vannak?",
+      "options": ["mocsarak", "erdők", "sivatagok", "magas hegyek"],
+      "answer": ["mocsarak", "erdők"]
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Hogyan védekeznek az árvizek ellen?",
+      "options": ["szabályozzák a folyókat", "gátakat építenek", "kivágják az erdőket", "mocsarakat hoznak létre"],
+      "answer": ["szabályozzák a folyókat", "gátakat építenek"],
+      "time": 25
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Melyik két folyó osztja három részre az Alföldet?",
+      "options": ["Duna", "Tisza", "Rába", "Maros"],
+      "answer": ["Duna", "Tisza"]
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Melyik részei vannak az Alföldnek?",
+      "options": ["Mezőföld", "Duna-Tisza köze", "Tiszántúl", "Szigetköz", "Őrség"],
+      "answer": ["Mezőföld", "Duna-Tisza köze", "Tiszántúl"],
+      "time": 25
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Melyik nemzeti parkok vannak az Alföldön?",
+      "options": ["Duna-Dráva Nemzeti Park", "Körös-Maros Nemzeti Park", "Kiskunsági Nemzeti Park", "Hortobágyi Nemzeti Park", "Őrségi Nemzeti Park", "Fertő-Hanság Nemzeti Park"],
+      "answer": ["Duna-Dráva Nemzeti Park", "Körös-Maros Nemzeti Park", "Kiskunsági Nemzeti Park", "Hortobágyi Nemzeti Park"],
+      "time": 35
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Melyik városban van Magyarország második legforgalmasabb nemzetközi repülőtere?",
+      "options": ["Debrecen", "Szeged", "Székesfehérvár", "Győr"],
+      "answer": ["Debrecen"]
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Az Alföld melyik részének egyik központi városa Debrecen?",
+      "options": ["Tiszántúl", "Duna-Tisza köze", "Mezőföld", "Szigetköz"],
+      "answer": ["Tiszántúl"]
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Mi áll Székesfehérvár főterén a díszkúton?",
+      "options": ["országalma", "Szent Korona", "kard", "jogar"],
+      "answer": ["országalma"]
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Melyik napon rendezik a debreceni virágkarnevált?",
+      "options": ["augusztus 20.", "március 15.", "október 23.", "május 1."],
+      "answer": ["augusztus 20."]
+    },
+
+    { "type": "true-false", "text": "Az Alföld felszíne hegyvidék.", "answer": ["false"] },
+    { "type": "true-false", "text": "Az Alföld folyói gyakran okoznak árvizet.", "answer": ["true"] },
+    { "type": "true-false", "text": "A Tisza-tó természetes tó.", "answer": ["false"] },
+    { "type": "true-false", "text": "Székesfehérvár egykori fővárosunk.", "answer": ["true"] },
+    { "type": "true-false", "text": "A Szegedi Dóm előtti téren nyáron szabadtéri játékokat rendeznek.", "answer": ["true"] },
+    { "type": "true-false", "text": "A tiszavirág lárvája három évig fejlődik a folyóban.", "answer": ["true"] },
+    { "type": "true-false", "text": "A tiszavirág hímjei a párosodás után még hetekig élnek.", "answer": ["false"] },
+    { "type": "true-false", "text": "A Duna és a Tisza három részre osztja az Alföldet.", "answer": ["true"] },
+
+    {
+      "type": "ordered",
+      "text": "Rakd sorba az Alföld részeit nyugatról keletre!",
+      "options": ["Mezőföld", "Duna-Tisza köze", "Tiszántúl"],
+      "answer": ["Mezőföld", "Duna-Tisza köze", "Tiszántúl"],
+      "time": 25
+    },
+    {
+      "type": "ordered",
+      "text": "Rakd sorba a tiszavirág életének szakaszait!",
+      "options": ["Három évig fejlődik a folyóban.", "Levedli utolsó ruháját.", "Elkezdődik a násztánc.", "A nőstények lerakják a petéiket.", "Gubót sző a parton."],
+      "answer": ["Három évig fejlődik a folyóban.", "Levedli utolsó ruháját.", "Elkezdődik a násztánc.", "A nőstények lerakják a petéiket."],
+      "time": 35
+    },
+    {
+      "type": "ordered",
+      "text": "Rakd sorba, hogyan változott az Alföld tája!",
+      "options": ["Mocsarak és erdők borították.", "Szabályozták a folyókat, gátakat építettek.", "Szántóföldek lettek a helyükön."],
+      "answer": ["Mocsarak és erdők borították.", "Szabályozták a folyókat, gátakat építettek.", "Szántóföldek lettek a helyükön."],
+      "time": 30
+    },
+
+    { "type": "spelling", "text": "Tisza", "speak_text": "hu-HU", "answer": ["a Dunával együtt három részre osztja az Alföldet"] },
+    { "type": "spelling", "text": "Szeged", "speak_text": "hu-HU", "answer": ["híres a Dómjáról és a szabadtéri játékokról"] },
+    { "type": "spelling", "text": "Debrecen", "speak_text": "hu-HU", "answer": ["a Tiszántúl központi városa, virágkarneválja híres"] }
+  ]
+}

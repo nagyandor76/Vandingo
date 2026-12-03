@@ -1,0 +1,144 @@
+{
+  "name": "Dunántúli-dombvidék",
+  "subject": "environment",
+  "difficulty": 8,
+  "default_time": 20,
+  "questions": [
+    { "type": "word-matching", "text": "Zengő", "answer": ["a Mecsek legmagasabb pontja"] },
+    { "type": "word-matching", "text": "Pécs", "answer": ["a Mecsek lábánál fekvő nagyváros"] },
+    { "type": "word-matching", "text": "Siófok", "answer": ["a Balaton déli partvidékének központi helye"] },
+    { "type": "word-matching", "text": "Kis-Balaton", "answer": ["jelentős vizes élőhely"] },
+    { "type": "word-matching", "text": "Zsolnay porcelán", "answer": ["világszerte ismert pécsi termék"] },
+    { "type": "word-matching", "text": "Káptalanpuszta", "answer": ["itt van a bivalyrezervátum"] },
+    { "type": "word-matching", "text": "Abaligeti-cseppkőbarlang", "answer": ["a Duna-Dráva Nemzeti Park része"] },
+    { "type": "word-matching", "text": "Sió", "answer": ["keleten választja el a dombvidéket az Alföldtől"] },
+
+    {
+      "type": "multiple-choice",
+      "text": "Az ország melyik részén található a Dunántúli-dombvidék?",
+      "options": ["délnyugaton", "északkeleten", "délkeleten", "északnyugaton"],
+      "answer": ["délnyugaton"]
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Mettől meddig terjed a Dunántúli-dombvidék?",
+      "options": ["a Balatontól a Dráváig", "a Dunától a Tiszáig", "a Fertőtől a Balatonig", "a Mátrától a Dráváig"],
+      "answer": ["a Balatontól a Dráváig"]
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Mi választja el keleten a Dunántúli-dombvidéket az Alföldtől?",
+      "options": ["a Sió", "a Duna mellékfolyói", "a Tisza", "a Rába"],
+      "answer": ["a Sió", "a Duna mellékfolyói"]
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Milyen a Dunántúli-dombvidék felszíne?",
+      "options": ["dombok", "völgyek", "kisebb hegységek", "végtelen síkság", "magas, havas hegycsúcsok"],
+      "answer": ["dombok", "völgyek", "kisebb hegységek"],
+      "time": 25
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Melyik kisebb tájak tartoznak a Dunántúli-dombvidékhez?",
+      "options": ["Somogyi-dombság", "Zalai-dombság", "Tolnai-dombság", "Baranyai-dombság", "Villányi-hegység", "Mátra", "Szigetköz"],
+      "answer": ["Somogyi-dombság", "Zalai-dombság", "Tolnai-dombság", "Baranyai-dombság", "Villányi-hegység"],
+      "time": 35
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Melyik két részre tagolódik a Somogyi-dombság?",
+      "options": ["Külső-Somogy", "Belső-Somogy", "Felső-Somogy", "Alsó-Somogy"],
+      "answer": ["Külső-Somogy", "Belső-Somogy"]
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Milyen magas a Zengő?",
+      "options": ["680 méter", "882 méter", "1014 méter", "480 méter"],
+      "answer": ["680 méter"]
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Melyik a Dunántúli-dombvidék fontos folyója?",
+      "options": ["Dráva", "Tisza", "Rába", "Maros"],
+      "answer": ["Dráva"]
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Milyen a Dunántúli-dombvidék éghajlata?",
+      "options": ["enyhe", "csapadékos", "forró", "száraz"],
+      "answer": ["enyhe", "csapadékos"]
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Milyen fák alkotják a magasabb tájak erdőit?",
+      "options": ["tölgy", "bükk", "pálma", "eukaliptusz"],
+      "answer": ["tölgy", "bükk"]
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Melyik állatok élnek a Dunántúli-dombvidéken?",
+      "options": ["őz", "szarvas", "vaddisznó", "róka", "jegesmedve", "teve"],
+      "answer": ["őz", "szarvas", "vaddisznó", "róka"],
+      "time": 25
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Mivel foglalkozik a mezőgazdaság a Dunántúli-dombvidéken?",
+      "options": ["gabonafélék termesztése", "szőlőtermesztés", "gyümölcstermesztés", "állattenyésztés", "rizstermesztés", "gyapottermesztés"],
+      "answer": ["gabonafélék termesztése", "szőlőtermesztés", "gyümölcstermesztés", "állattenyésztés"],
+      "time": 30
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Miről nevezetes Pécs?",
+      "options": ["a Zsolnay porcelánról", "a történelmi emlékeiről", "Magyarország első egyeteméről", "a tűztoronyról", "a virágkarneválról"],
+      "answer": ["a Zsolnay porcelánról", "a történelmi emlékeiről", "Magyarország első egyeteméről"],
+      "time": 25
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Melyik nemzeti parkhoz tartozik az Abaligeti-cseppkőbarlang?",
+      "options": ["Duna-Dráva Nemzeti Park", "Őrségi Nemzeti Park", "Fertő-Hanság Nemzeti Park", "Hortobágyi Nemzeti Park"],
+      "answer": ["Duna-Dráva Nemzeti Park"]
+    },
+
+    { "type": "true-false", "text": "A Dunántúli-dombvidék az országhatáron túl is folytatódik.", "answer": ["true"] },
+    { "type": "true-false", "text": "A Mecsek legmagasabb pontja a Zengő.", "answer": ["true"] },
+    { "type": "true-false", "text": "A Balaton déli partvidékén mély a víz.", "answer": ["false"] },
+    { "type": "true-false", "text": "A Dunántúli-dombvidékre az Alpok felől hűvös, nedves levegő érkezik.", "answer": ["true"] },
+    { "type": "true-false", "text": "A Dunántúli-dombvidék éghajlata száraz és forró.", "answer": ["false"] },
+    { "type": "true-false", "text": "Pécs területe közel 2000 éve lakott.", "answer": ["true"] },
+    { "type": "true-false", "text": "Pécsett van Magyarország első egyeteme.", "answer": ["true"] },
+    { "type": "true-false", "text": "A Káptalanpusztai Bivalyrezervátum a Mecsek legmagasabb pontján áll.", "answer": ["false"] },
+    { "type": "true-false", "text": "A Villányi-hegység a Dunántúli-dombvidék egyik tája.", "answer": ["true"] },
+
+    {
+      "type": "ordered",
+      "text": "Rakd sorba a nagyobbtól a kisebbig!",
+      "options": ["Dunántúli-dombvidék", "Mecsek", "Zengő"],
+      "answer": ["Dunántúli-dombvidék", "Mecsek", "Zengő"],
+      "time": 25
+    },
+    {
+      "type": "ordered",
+      "text": "Rakd sorba a nagyobbtól a kisebbig!",
+      "options": ["Duna-Dráva Nemzeti Park", "Abaligeti-cseppkőbarlang", "Dunántúli-dombvidék"],
+      "answer": ["Dunántúli-dombvidék", "Duna-Dráva Nemzeti Park", "Abaligeti-cseppkőbarlang"],
+      "time": 25
+    },
+    {
+      "type": "ordered",
+      "text": "Rakd sorba, hogyan alakul ki a dombvidék éghajlata!",
+      "options": ["Az Alpok felől levegő indul.", "Hűvös, nedves levegő érkezik a dombvidékre.", "Az éghajlat enyhe és csapadékos lesz.", "A levegő a sivatagból érkezik."],
+      "answer": ["Az Alpok felől levegő indul.", "Hűvös, nedves levegő érkezik a dombvidékre.", "Az éghajlat enyhe és csapadékos lesz."],
+      "time": 30
+    },
+
+    { "type": "spelling", "text": "Mecsek", "speak_text": "hu-HU", "answer": ["a Dunántúli-dombvidék hegysége"] },
+    { "type": "spelling", "text": "Zengő", "speak_text": "hu-HU", "answer": ["a Mecsek legmagasabb pontja"] },
+    { "type": "spelling", "text": "Dráva", "speak_text": "hu-HU", "answer": ["a Dunántúli-dombvidék fontos folyója"] },
+    { "type": "spelling", "text": "Pécs", "speak_text": "hu-HU", "answer": ["a Mecsek lábánál fekvő nagyváros"] },
+    { "type": "spelling", "text": "Siófok", "speak_text": "hu-HU", "answer": ["a Balaton déli partvidékének központi helye"] }
+  ]
+}

@@ -171,8 +171,10 @@ public class QuizApiTests
     [InlineData("""{ "type": "spelling", "text": "temple", "answer": ["templom", "szentély"] }""", "answer")]
     [InlineData("""{ "type": "spelling", "text": "... ?!", "answer": ["semmi"] }""", "text")]
     [InlineData("""{ "type": "spelling", "text": "abcdefghij klmnopqrst uvw", "answer": ["túl hosszú"] }""", "text")]
-    [InlineData("""{ "type": "spelling", "text": "café", "answer": ["kávézó"] }""", "text")]
-    [InlineData("""{ "type": "spelling", "text": "café", "answer": ["kávézó"] }""", "text")]
+    [InlineData("""{ "type": "spelling", "text": "señor", "answer": ["úr"] }""", "text")]
+    [InlineData("""{ "type": "spelling", "text": "Straße", "answer": ["utca"] }""", "text")]
+    [InlineData("""{ "type": "spelling", "text": "Győr 1234567890 Szeged 123", "answer": ["túl hosszú"] }""", "text")]
+    [InlineData("""{ "type": "spelling", "text": "señor", "answer": ["úr"] }""", "text")]
     [InlineData("""{ "type": "multiple-choice", "text": "Melyik?", "options": ["Athén"], "answer": ["Athén"] }""", "options")]
     [InlineData("""{ "type": "multiple-choice", "text": "Melyik?", "options": ["Athén", " "], "answer": ["Athén"] }""", "options")]
     [InlineData("""{ "type": "multiple-choice", "text": "Melyik?", "options": ["Athén", "Róma"], "answer": [] }""", "answer")]
@@ -192,6 +194,28 @@ public class QuizApiTests
         Assert.Equal(field, error.GetProperty("field").GetString());
         Assert.NotEmpty(error.GetProperty("message").GetString()!);
         Assert.False(File.Exists(Path.Combine(app.DataDirectory, "Quizzes", "history", "7.json")));
+    }
+
+    [Theory]
+    [InlineData("Győr")]
+    [InlineData("ŐSZIBÚZA")]
+    [InlineData("1956")]
+    [InlineData("Írott-kő 882 m")]
+    // 22 letters and digits, an accent typed as a separate combining mark.
+    [InlineData("Győr 1234567890 Szeged 12")]
+    public async Task A_spelling_word_may_hold_Hungarian_letters_and_digits(string word)
+    {
+        using var app = new VandingoApp();
+        app.WriteData("Quizzes/history/subject.json", HistorySubject);
+        var quiz = ValidQuiz();
+        ((List<Dictionary<string, object?>>)quiz["questions"]!)[2] = new()
+        {
+            ["type"] = "spelling", ["text"] = word, ["answer"] = new[] { "jelentés" },
+        };
+
+        var response = await app.CreateClient().PutAsJsonAsync("/api/subjects/history/quizzes/7", quiz);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
 
     [Theory]
@@ -256,24 +280,24 @@ public class QuizApiTests
     }
 
     [Fact]
-    public async Task A_spelling_word_may_have_22_letters_besides_spaces_and_punctuation_but_not_23()
+    public async Task A_spelling_word_may_have_22_letters_and_digits_besides_spaces_and_punctuation_but_not_23()
     {
         using var app = new VandingoApp();
         app.WriteData("Quizzes/history/subject.json", HistorySubject);
         var client = app.CreateClient();
         var quiz = ValidQuiz();
         var questions = (List<Dictionary<string, object?>>)quiz["questions"]!;
-        questions[4] = new() { ["type"] = "spelling", ["text"] = "Can't stand it, at 1 o'clock, sir!", ["answer"] = new[] { "Ki nem állhatom" } };
+        questions[4] = new() { ["type"] = "spelling", ["text"] = "Can't stand it, at o'clock, sir!", ["answer"] = new[] { "Ki nem állhatom" } };
 
         Assert.Equal(HttpStatusCode.OK, (await client.PutAsJsonAsync("/api/subjects/history/quizzes/7", quiz)).StatusCode);
 
-        questions[4]["text"] = "Can't stand it, at one o'clock, sir!";
+        questions[4]["text"] = "Can't stand it, at 123 o'clock, sir!";
         var response = await client.PutAsJsonAsync("/api/subjects/history/quizzes/8", quiz);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         var error = Assert.Single(await Errors(response));
         Assert.Equal("text", error.GetProperty("field").GetString());
-        Assert.Equal("Legfeljebb 22 betű lehet, most 25 van.", error.GetProperty("message").GetString());
+        Assert.Equal("Legfeljebb 22 betű és számjegy lehet, most 25 van.", error.GetProperty("message").GetString());
     }
 
     [Fact]
