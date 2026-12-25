@@ -5,9 +5,14 @@ dotnet run scripts/tickets.cs
 
 
 Git commands:
-
+ a módszer:
 git checkout production
 git merge --ff-only main
 git push origin production
 git checkout main
+
+ b módszer:
+
+git fetch . main:production
+git push origin production
 

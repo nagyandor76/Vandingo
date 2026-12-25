@@ -1,0 +1,148 @@
+{
+  "name": "Északi-középhegység",
+  "subject": "environment",
+  "difficulty": 10,
+  "default_time": 20,
+  "questions": [
+    { "type": "word-matching", "text": "Kékes", "answer": ["az Északi-középhegység legmagasabb pontja"] },
+    { "type": "word-matching", "text": "Miskolctapolca", "answer": ["gyógyhatású barlangfürdőjéről ismert hely"] },
+    { "type": "word-matching", "text": "Lillafüred", "answer": ["a diósgyőri várhoz közeli népszerű üdülőhely"] },
+    { "type": "word-matching", "text": "Tokaj", "answer": ["híres bortermelő vidék"] },
+    { "type": "word-matching", "text": "Hollókő", "answer": ["a palóc népszokások és népviselet őrzője"] },
+    { "type": "word-matching", "text": "Baradla-barlang", "answer": ["az Aggteleki Nemzeti Park cseppkőbarlangja"] },
+    { "type": "word-matching", "text": "Anna-barlang", "answer": ["Lillafüreden található barlang"] },
+    { "type": "word-matching", "text": "Fátyol-vízesés", "answer": ["a Szalajka-völgy természeti látványossága"] },
+
+    {
+      "type": "multiple-choice",
+      "text": "Az ország melyik részén található az Északi-középhegység?",
+      "options": ["a déli részén", "az északi részén", "a nyugati részén", "a közepén"],
+      "answer": ["az északi részén"]
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Mettől meddig terjed az Északi-középhegység?",
+      "options": ["a Balatontól a Dráváig", "a Zala folyótól a Visegrádi-hegységig", "a Dunántúli-középhegységtől a Bodrog folyóig", "a Dunától a Tiszáig"],
+      "answer": ["a Dunántúli-középhegységtől a Bodrog folyóig"]
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Melyik szomszédos országba nyúlik át az Északi-középhegység?",
+      "options": ["Ausztria", "Horvátország", "Szlovákia", "Románia"],
+      "answer": ["Szlovákia"]
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Melyik nagy hegyvonulat része az Északi-középhegység?",
+      "options": ["Kárpátok", "Alpok", "Himalája", "Pireneusok"],
+      "answer": ["Kárpátok"]
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Milyen az időjárás az Északi-középhegységben?",
+      "options": ["kevés a napsütés", "forró és száraz", "hűvös", "sok a csapadék", "télen gyakori a havazás"],
+      "answer": ["kevés a napsütés", "hűvös", "sok a csapadék", "télen gyakori a havazás"],
+      "time": 30
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Mi jellemző az Északi-középhegység felszínére?",
+      "options": ["végtelen síkság", "nagy erdők", "itt vannak hazánk legmagasabb hegyei", "homokos sivatag"],
+      "answer": ["nagy erdők", "itt vannak hazánk legmagasabb hegyei"]
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Melyik hegységek tartoznak az Északi-középhegységhez?",
+      "options": ["Börzsöny", "Bakony", "Cserhát", "Mátra", "Mecsek", "Bükk", "Vértes"],
+      "answer": ["Börzsöny", "Cserhát", "Mátra", "Bükk"],
+      "time": 35
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Melyik két hegység tartozik az Északi-középhegységhez?",
+      "options": ["Budai-hegység", "Visegrádi-hegység", "Velencei-hegység", "Zempléni-hegység"],
+      "answer": ["Visegrádi-hegység", "Zempléni-hegység"],
+      "time": 25
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Milyen magas a Kékes?",
+      "options": ["680 méter", "756 méter", "882 méter", "1014 méter"],
+      "answer": ["1014 méter"]
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Melyik hegységben található a Kékes?",
+      "options": ["Bükk", "Mátra", "Börzsöny", "Cserhát"],
+      "answer": ["Mátra"]
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Melyik látnivalók kapcsolódnak Miskolchoz?",
+      "options": ["miskolctapolcai barlangfürdő", "diósgyőri vár", "egri vár", "tihanyi apátság"],
+      "answer": ["miskolctapolcai barlangfürdő", "diósgyőri vár"],
+      "time": 25
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Mit őriznek Hollókőn?",
+      "options": ["palóc népszokásokat", "népi építészetet", "népviseletet", "Zsolnay porcelánt", "turulmadár-szobrot"],
+      "answer": ["palóc népszokásokat", "népi építészetet", "népviseletet"],
+      "time": 25
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Melyik nemzeti parkok védik az Északi-középhegység értékeit?",
+      "options": ["Duna-Ipoly Nemzeti Park", "Balaton-felvidéki Nemzeti Park", "Aggteleki Nemzeti Park", "Bükki Nemzeti Park", "Duna-Dráva Nemzeti Park"],
+      "answer": ["Duna-Ipoly Nemzeti Park", "Aggteleki Nemzeti Park", "Bükki Nemzeti Park"],
+      "time": 30
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Melyek a Bükki Nemzeti Park látnivalói?",
+      "options": ["Anna-barlang", "Baradla-barlang", "Szent István-barlang", "Fátyol-vízesés", "Tapolcai-tavasbarlang"],
+      "answer": ["Anna-barlang", "Szent István-barlang", "Fátyol-vízesés"],
+      "time": 30
+    },
+
+    { "type": "true-false", "text": "Az Északi-középhegység a Kárpátok vonulatának része.", "answer": ["true"] },
+    { "type": "true-false", "text": "Az Északi-középhegység egész területe Magyarországon belül található.", "answer": ["false"] },
+    { "type": "true-false", "text": "Az Északi-középhegységben sok a napsütés és kevés a csapadék.", "answer": ["false"] },
+    { "type": "true-false", "text": "Az Északi-középhegységben télen gyakori a havazás.", "answer": ["true"] },
+    { "type": "true-false", "text": "Hazánk legmagasabb hegyei az Északi-középhegységben találhatók.", "answer": ["true"] },
+    { "type": "true-false", "text": "A Kékes a Bükk hegységben található.", "answer": ["false"] },
+    { "type": "true-false", "text": "A miskolctapolcai barlangfürdő vize gyógyhatású.", "answer": ["true"] },
+    { "type": "true-false", "text": "Tokaj híres bortermelő vidék.", "answer": ["true"] },
+    { "type": "true-false", "text": "A Baradla-barlang a Bükki Nemzeti Parkban található.", "answer": ["false"] },
+    { "type": "true-false", "text": "A Fátyol-vízesés a szilvásváradi Szalajka-völgyben található.", "answer": ["true"] },
+
+    {
+      "type": "ordered",
+      "text": "Rakd sorba a nagyobbtól a kisebbig!",
+      "options": ["Mátra", "Kékes", "Kárpátok", "Északi-középhegység"],
+      "answer": ["Kárpátok", "Északi-középhegység", "Mátra", "Kékes"],
+      "time": 25
+    },
+    {
+      "type": "ordered",
+      "text": "Rakd sorba a nagyobbtól a kisebbig! Vigyázz, van, ami nem tartozik ide!",
+      "options": ["Fátyol-vízesés", "Bükki Nemzeti Park", "Baradla-barlang", "Szalajka-völgy", "Északi-középhegység"],
+      "answer": ["Északi-középhegység", "Bükki Nemzeti Park", "Szalajka-völgy", "Fátyol-vízesés"],
+      "time": 35
+    },
+    {
+      "type": "ordered",
+      "text": "Rakd sorba a hegycsúcsokat a legmagasabbtól a legalacsonyabbig!",
+      "options": ["Zengő (Mecsek)", "Kékes (Mátra)", "Pilis-tető (Pilis)"],
+      "answer": ["Kékes (Mátra)", "Pilis-tető (Pilis)", "Zengő (Mecsek)"],
+      "time": 25
+    },
+
+    { "type": "spelling", "text": "Mátra", "speak_text": "hu-HU", "answer": ["ebben a hegységben van hazánk legmagasabb pontja"] },
+    { "type": "spelling", "text": "Börzsöny", "speak_text": "hu-HU", "answer": ["az Északi-középhegység B betűs hegysége, de nem a Bükk"] },
+    { "type": "spelling", "text": "Miskolc", "speak_text": "hu-HU", "answer": ["ehhez a városhoz tartozik a diósgyőri vár"] },
+    { "type": "spelling", "text": "Hollókő", "speak_text": "hu-HU", "answer": ["itt őrzik a palóc népszokásokat"] },
+    { "type": "spelling", "text": "Lillafüred", "speak_text": "hu-HU", "answer": ["népszerű üdülőhely, itt van az Anna-barlang"] },
+    { "type": "spelling", "text": "cseppkő", "speak_text": "hu-HU", "answer": ["a barlangok különleges természeti képződménye"] }
+  ]
+}

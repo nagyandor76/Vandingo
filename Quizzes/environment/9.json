@@ -1,0 +1,147 @@
+{
+  "name": "Dunántúli-középhegység",
+  "subject": "environment",
+  "difficulty": 9,
+  "default_time": 20,
+  "questions": [
+    { "type": "word-matching", "text": "Pilis-tető", "answer": ["a Dunántúli-középhegység legmagasabb pontja"] },
+    { "type": "word-matching", "text": "Balaton", "answer": ["Közép-Európa legnagyobb tava"] },
+    { "type": "word-matching", "text": "Balatonfüred", "answer": ["az északi partszakasz központja"] },
+    { "type": "word-matching", "text": "Tihany", "answer": ["látványosságban és természeti értékekben gazdag település"] },
+    { "type": "word-matching", "text": "Hévízi-tó", "answer": ["Európa legnagyobb melegvizű, gyógyhatású tava"] },
+    { "type": "word-matching", "text": "Veszprém", "answer": ["a királynék városa"] },
+    { "type": "word-matching", "text": "Tatabánya", "answer": ["a turulmadár-szoborról ismert város"] },
+    { "type": "word-matching", "text": "Pákozdi ingókövek", "answer": ["a Duna-Ipoly Nemzeti Park kedvelt túrapontja"] },
+
+    {
+      "type": "multiple-choice",
+      "text": "Mi igaz a Dunántúli-középhegységre?",
+      "options": ["egész területe Magyarországon belül található", "az országhatáron túl is folytatódik", "a Zala folyótól a Visegrádi-hegységig terül el"],
+      "answer": ["egész területe Magyarországon belül található", "a Zala folyótól a Visegrádi-hegységig terül el"]
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Milyen a Dunántúli-középhegység felszíne?",
+      "options": ["lapos hegyhátak", "lankás hegyoldalak", "széles medencék", "magas, havas hegycsúcsok", "végtelen síkság"],
+      "answer": ["lapos hegyhátak", "lankás hegyoldalak", "széles medencék"],
+      "time": 25
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Milyen az időjárás a Dunántúli-középhegységben?",
+      "options": ["hűvös", "csapadékos", "nyáron enyhe meleg", "télen tartós hó", "nyáron forró, száraz"],
+      "answer": ["hűvös", "csapadékos", "nyáron enyhe meleg", "télen tartós hó"],
+      "time": 30
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Melyik tájak tartoznak a Dunántúli-középhegységhez?",
+      "options": ["Bakony", "Vértes", "Velencei-hegység", "Dunazug-hegység", "Mecsek", "Mátra"],
+      "answer": ["Bakony", "Vértes", "Velencei-hegység", "Dunazug-hegység"],
+      "time": 30
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Melyik hegységek tartoznak a Dunazug-hegységhez?",
+      "options": ["Gerecse", "Pilis", "Budai-hegység", "Bakony", "Vértes"],
+      "answer": ["Gerecse", "Pilis", "Budai-hegység"],
+      "time": 25
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Milyen magas a Dunántúli-középhegység legmagasabb pontja, a Pilis-tető?",
+      "options": ["756 méter", "680 méter", "1014 méter", "882 méter"],
+      "answer": ["756 méter"]
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Mi igaz a Dunántúli-középhegység váraira, várromjaira?",
+      "options": ["régen királyok, főurak lakták", "háborúkban védelmi szerepük volt", "ma kiváló kirándulóhelyek", "az erdőkben sok található belőlük", "sivatagban állnak"],
+      "answer": ["régen királyok, főurak lakták", "háborúkban védelmi szerepük volt", "ma kiváló kirándulóhelyek", "az erdőkben sok található belőlük"],
+      "time": 30
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Milyen a Balaton északi partja a déli parthoz képest?",
+      "options": ["mélyebb", "hűvösebb", "sekélyebb", "melegebb"],
+      "answer": ["mélyebb", "hűvösebb"]
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Miért népszerű a Balaton a vitorlázók és szörfösök körében?",
+      "options": ["kedvező a széljárás", "magasak a hullámai", "sós a vize", "jeges a víz"],
+      "answer": ["kedvező a széljárás"]
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Milyen a Velencei-tó?",
+      "options": ["természetes tó", "sekély", "gyorsan felmelegszik", "mesterséges tó", "nagyon mély"],
+      "answer": ["természetes tó", "sekély", "gyorsan felmelegszik"],
+      "time": 25
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Melyik a tó ritka növénye a Hévízi-tóban?",
+      "options": ["indiai tündérrózsa", "nád", "víziliom", "kókuszpálma"],
+      "answer": ["indiai tündérrózsa"]
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Melyik épület az ország egyik legmagasabb épülete Esztergomban?",
+      "options": ["az esztergomi bazilika", "a turulmadár-szobor", "a veszprémi vár", "a tihanyi apátság"],
+      "answer": ["az esztergomi bazilika"]
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Melyek a Balaton-felvidéki Nemzeti Park érdekességei?",
+      "options": ["Hegyestű", "szentbékkállai kőtenger", "Tapolcai-tavasbarlang", "Malom-tó", "pákozdi ingókövek", "Vértesszőlősi Őstelep"],
+      "answer": ["Hegyestű", "szentbékkállai kőtenger", "Tapolcai-tavasbarlang", "Malom-tó"],
+      "time": 35
+    },
+    {
+      "type": "multiple-choice",
+      "text": "Melyek a Duna-Ipoly Nemzeti Park kedvelt túrapontjai?",
+      "options": ["pákozdi ingókövek", "Vértesszőlősi Őstelep", "Hegyestű", "Malom-tó"],
+      "answer": ["pákozdi ingókövek", "Vértesszőlősi Őstelep"]
+    },
+
+    { "type": "true-false", "text": "A Dunántúli-középhegység az egyetlen nagytájunk, amelynek egész területe Magyarországon belül található.", "answer": ["true"] },
+    { "type": "true-false", "text": "A Dunántúli-középhegység a Zala folyótól a Visegrádi-hegységig terül el.", "answer": ["true"] },
+    { "type": "true-false", "text": "A Dunántúli-középhegység legmagasabb pontja a Pilis-tető.", "answer": ["true"] },
+    { "type": "true-false", "text": "A Dunántúli-középhegység éghajlata forró és száraz.", "answer": ["false"] },
+    { "type": "true-false", "text": "A Balaton Közép-Európa legnagyobb tava.", "answer": ["true"] },
+    { "type": "true-false", "text": "A Balaton északi partja sekélyebb és melegebb a délinél.", "answer": ["false"] },
+    { "type": "true-false", "text": "A Velencei-tó sekély, ezért gyorsan felmelegszik.", "answer": ["true"] },
+    { "type": "true-false", "text": "A Hévízi-tó Európa legnagyobb melegvizű, gyógyhatású tava.", "answer": ["true"] },
+    { "type": "true-false", "text": "Tatabánya a turulmadár-szoborról ismert.", "answer": ["true"] },
+    { "type": "true-false", "text": "A Pákozdi ingókövek a Balaton-felvidéki Nemzeti Parkban találhatók.", "answer": ["false"] },
+
+    {
+      "type": "ordered",
+      "text": "Rakd sorba a nagyobbtól a kisebbig!",
+      "options": ["Dunántúli-középhegység", "Dunazug-hegység", "Pilis", "Pilis-tető"],
+      "answer": ["Dunántúli-középhegység", "Dunazug-hegység", "Pilis", "Pilis-tető"],
+      "time": 25
+    },
+    {
+      "type": "ordered",
+      "text": "Rakd sorba a nagyobbtól a kisebbig!",
+      "options": ["Balaton-felvidéki Nemzeti Park", "Dunántúli-középhegység", "Tapolcai-tavasbarlang"],
+      "answer": ["Dunántúli-középhegység", "Balaton-felvidéki Nemzeti Park", "Tapolcai-tavasbarlang"],
+      "time": 25
+    },
+    {
+      "type": "ordered",
+      "text": "Rakd sorba, hogyan lett a várakból kirándulóhely!",
+      "options": ["Királyok, főurak lakták a várakat.", "Háborúkban védelmi szerepet töltöttek be.", "A várak romossá váltak.", "Ma kiváló kirándulóhelyek."],
+      "answer": ["Királyok, főurak lakták a várakat.", "Háborúkban védelmi szerepet töltöttek be.", "A várak romossá váltak.", "Ma kiváló kirándulóhelyek."],
+      "time": 30
+    },
+
+    { "type": "spelling", "text": "Bakony", "speak_text": "hu-HU", "answer": ["a Dunántúli-középhegység része"] },
+    { "type": "spelling", "text": "Vértes", "speak_text": "hu-HU", "answer": ["a Dunántúli-középhegység része"] },
+    { "type": "spelling", "text": "Tihany", "speak_text": "hu-HU", "answer": ["a Balaton északi partjának látványos települése"] },
+    { "type": "spelling", "text": "Veszprém", "speak_text": "hu-HU", "answer": ["a királynék városa"] },
+    { "type": "spelling", "text": "Esztergom", "speak_text": "hu-HU", "answer": ["itt áll az ország egyik legmagasabb épülete, a bazilika"] }
+  ]
+}
